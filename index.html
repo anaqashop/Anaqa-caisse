@@ -585,6 +585,13 @@ tr.neg td{background:#FDECEA}
 .etq{border:1px dashed #bbb;padding:3mm;text-align:center;break-inside:avoid}
 .etq .en{font-size:11px;font-weight:700;margin-bottom:1mm}
 .etq .ep{font-size:13px;font-weight:700}
+/* Pourboire */
+.pourb{margin-bottom:14px}.pourb .pl{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.pourb .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pourb .btn.on{background:var(--or-pale);border-color:var(--or);color:var(--or-fonce)}
+.pourb input{width:90px;padding:7px 9px;border:1px solid #ddd;border-radius:8px;font-size:14px}
+.tabs.petits button{padding:6px 14px;font-size:13px}
+.pill.pb{background:var(--or-pale);color:var(--or-fonce);margin-left:4px}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}@media(max-width:600px){.kpis.k3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1458,46 +1465,78 @@ async function ajouterAvoirPanier(){
 }
 function retirerAvoirPanier(i){avoirsPanier().splice(i,1);dessinerPanier()}
 
-/* ---- Encaissement de la diff\u00e9rence restant due ---- */
+/* ---- Encaissement de la différence restant due ---- */
+/* Pourboire : facultatif, hors chiffre d'affaires, versé à la cagnotte commune.
+   Il s'ajoute au montant encaissé (terminal ou espèces) mais ni au total du ticket ni aux règlements. */
+let pourb=0,pourbMode='CB';
+function aEncaisser(){return +(aRegler()+pourb).toFixed(2)}
+function blocPourboire(){
+  const choix=[0,1,2,5];
+  return `<div class="pourb"><span class="pl">Pourboire <span class="muted">(facultatif)</span></span>
+    <div class="row">${choix.map(v=>`<button class="btn ghost sm ${Math.abs(pourb-v)<0.004?'on':''}" onclick="choisirPourboire(${v})">${v?v+' €':'Aucun'}</button>`).join('')}
+     <input type="number" id="pourbAutre" step="0.5" min="0" inputmode="decimal" placeholder="Autre" value="${choix.includes(pourb)?'':pourb}" oninput="choisirPourboire(+this.value||0,true)"></div></div>`;
+}
+function choisirPourboire(v,saisie){
+  pourb=Math.max(0,+(+v||0).toFixed(2));
+  const z=document.getElementById('zonePourb');
+  if(z&&!saisie)z.innerHTML=blocPourboire();
+  else if(z)z.querySelectorAll('.row .btn').forEach(b=>b.classList.remove('on'));
+  const recu=($('#recu')||{}).value,pcb=($('#pcb')||{}).value,rm=($('#recumix')||{}).value;
+  modeReg(regMode);
+  if(regMode==='ESP'&&recu){$('#recu').value=recu;calcRendu()}
+  if(regMode==='MIX'){if(pcb)$('#pcb').value=pcb;if(rm)$('#recumix').value=rm;calcMix(pcb?'cb':undefined)}
+  majTitreEnc();
+}
+function majTitreEnc(){
+  const h=document.getElementById('titreEnc');if(!h)return;
+  h.innerHTML=(aDesCredits()?'Reste à payer — ':'Encaissement — ')+eur(aEncaisser())
+    +(pourb>0.004?` <span class="muted" style="font-size:14px;font-weight:500">dont pourboire ${eur(pourb)}</span>`:'');
+}
 function ouvrirEncaissement(){
   const t=totaux(),d=aRegler();
   if(d<=0.004)return;
-  modale(`<h2>${aDesCredits()?'Reste \u00e0 payer \u2014 '+eur(d):'Encaissement \u2014 '+eur(d)}</h2>
-   ${aDesCredits()?`<p class="muted" style="margin-bottom:10px">Articles ${eur(t.net)} \u2212 cr\u00e9dits ${eur(creditsTotal())}</p>`:''}
-   <p class="muted" style="margin-bottom:12px">Op\u00e9rateur : <b style="color:var(--anthracite)">${esc(S.vendeur.nom)}</b>
+  pourb=0;pourbMode='CB';
+  modale(`<h2 id="titreEnc"></h2>
+   ${aDesCredits()?`<p class="muted" style="margin-bottom:10px">Articles ${eur(t.net)} − crédits ${eur(creditsTotal())}</p>`:''}
+   <p class="muted" style="margin-bottom:12px">Opérateur : <b style="color:var(--anthracite)">${esc(S.vendeur.nom)}</b>
      <button class="btn ghost sm" style="margin-left:8px" onclick="modaleVendeur()">Changer</button></p>
    <div class="tabs" style="margin-bottom:16px">
      <button class="on" id="mCB" onclick="modeReg('CB')">Carte bancaire</button>
-     <button id="mESP" onclick="modeReg('ESP')">Esp\u00e8ces</button>
+     <button id="mESP" onclick="modeReg('ESP')">Espèces</button>
      <button id="mMIX" onclick="modeReg('MIX')">Mixte</button>
    </div>
+   <div id="zonePourb">${blocPourboire()}</div>
    <div id="zoneReg"></div>
    <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button>
     <button class="btn vert" id="btnVal" onclick="validerVente()">Valider</button></div>`,'');
-  modeReg('CB');
+  modeReg('CB');majTitreEnc();
 }
 let regMode='CB';
 function modeReg(m){
   regMode=m;
   ['CB','ESP','MIX'].forEach(x=>{const b=document.getElementById('m'+x);if(b)b.classList.toggle('on',x===m)});
-  const t={net:aRegler()},z=$('#zoneReg');
+  const t={net:aEncaisser()},z=$('#zoneReg');
+  const dont=pourb>0.004?`<div class="d">vente ${eur(aRegler())} + pourboire ${eur(pourb)}</div>`:'';
   if(m==='CB'){
-    z.innerHTML=`<p class="muted">Montant encaiss\u00e9 en carte : <b style="color:var(--anthracite);font-size:17px">${eur(t.net)}</b></p>`;
+    z.innerHTML=`<div class="kpi"><div class="l">À passer sur le terminal</div><div class="v">${eur(t.net)}</div>${dont}</div>`;
     activerValider(true);
   }
   else if(m==='ESP'){
-    z.innerHTML=`<label class="field"><span>Esp\u00e8ces re\u00e7ues</span>
+    z.innerHTML=`<label class="field"><span>Espèces reçues${pourb>0.004?' (pourboire compris : '+eur(t.net)+')':''}</span>
      <input type="number" id="recu" step="0.5" min="0" inputmode="decimal" oninput="calcRendu()" autofocus></label>
-     <div class="row" style="margin-bottom:10px">${[5,10,20,50].map(v=>`<button class="btn ghost sm" onclick="$('#recu').value=(${t.net}+${v}-(${t.net}%${v}||${v})).toFixed(2);calcRendu()">+${v}\u20ac</button>`).join('')}</div>
-     <div class="kpi" id="rendu"><div class="l">Rendu monnaie</div><div class="v">\u2014</div></div>`;
+     <div class="row" style="margin-bottom:10px">${[5,10,20,50].map(v=>`<button class="btn ghost sm" onclick="$('#recu').value=(${t.net}+${v}-(${t.net}%${v}||${v})).toFixed(2);calcRendu()">+${v}€</button>`).join('')}</div>
+     <div class="kpi" id="rendu"><div class="l">Rendu monnaie</div><div class="v">—</div></div>`;
     activerValider(false);
   }
   else{
-    z.innerHTML=`<label class="field"><span>Part carte bancaire</span><input type="number" id="pcb" step="0.5" min="0" inputmode="decimal" oninput="calcMix('cb')" autofocus></label>
-     <label class="field"><span>Part esp\u00e8ces</span><input type="number" id="pesp" step="0.5" min="0" inputmode="decimal" oninput="calcMix('esp')"></label>
+    z.innerHTML=`${pourb>0.004?`<div class="pourb" style="margin-bottom:12px"><span class="pl">Pourboire payé en</span>
+       <div class="tabs petits"><button class="${pourbMode==='CB'?'on':''}" onclick="pourbMode='CB';choisirPourboire(pourb,true)">Carte</button>
+       <button class="${pourbMode==='ESP'?'on':''}" onclick="pourbMode='ESP';choisirPourboire(pourb,true)">Espèces</button></div></div>`:''}
+     <label class="field"><span>Part carte bancaire</span><input type="number" id="pcb" step="0.5" min="0" inputmode="decimal" oninput="calcMix('cb')" autofocus></label>
+     <label class="field"><span>Part espèces</span><input type="number" id="pesp" step="0.5" min="0" inputmode="decimal" oninput="calcMix('esp')"></label>
      <p class="muted" id="mixnote" style="color:var(--rouge);margin:-6px 0 8px;font-size:12.5px"></p>
-     <div class="kpi" id="mixinfo"><div class="l">Reste \u00e0 r\u00e9partir</div><div class="v">${eur(t.net)}</div></div>
-     <label class="field" style="margin-top:12px"><span>Esp\u00e8ces re\u00e7ues <span class="muted">(facultatif, pour le rendu)</span></span>
+     <div class="kpi" id="mixinfo"><div class="l">Reste à répartir</div><div class="v">${eur(t.net)}</div></div>
+     <label class="field" style="margin-top:12px"><span>Espèces reçues <span class="muted">(facultatif, pour le rendu)</span></span>
        <input type="number" id="recumix" step="0.5" min="0" inputmode="decimal" oninput="calcMix()"></label>
      <div class="kpi" id="rendumix" style="display:none"></div>`;
     activerValider(false);
@@ -1505,32 +1544,37 @@ function modeReg(m){
 }
 function activerValider(ok){const b=$('#btnVal');if(b)b.disabled=!ok}
 function calcRendu(){
-  const net=aRegler(),r=+$('#recu').value||0,z=$('#rendu');
+  const net=aEncaisser(),r=+$('#recu').value||0,z=$('#rendu');
   const ok=r>=net-0.001;
-  z.innerHTML=`<div class="l">Rendu monnaie</div><div class="v" style="color:${ok?'var(--vert)':'var(--gris)'}">${ok?eur(r-net):'\u2014'}</div>
+  z.innerHTML=`<div class="l">Rendu monnaie</div><div class="v" style="color:${ok?'var(--vert)':'var(--gris)'}">${ok?eur(r-net):'—'}</div>
     ${$('#recu').value!==''&&!ok?`<div class="d" style="color:var(--rouge)">Il manque ${eur(net-r)}</div>`:''}`;
   activerValider(ok);
 }
 function calcMix(src){
-  const net=aRegler();
+  const net=aEncaisser();
   const icb=$('#pcb'),iesp=$('#pesp'),note=$('#mixnote');
   let msg='';
   if(src==='cb'&&icb.value!==''){
     let cb=+icb.value||0;
-    if(cb>net){cb=net;icb.value=net.toFixed(2);msg='Part carte plafonn\u00e9e au montant \u00e0 r\u00e9gler.'}
+    if(cb>net){cb=net;icb.value=net.toFixed(2);msg='Part carte plafonnée au montant à régler.'}
     if(cb<0){cb=0;icb.value='0'}
     iesp.value=Math.max(0,+(net-cb).toFixed(2));
   }
   if(src==='esp'&&iesp.value!==''){
     let esp=+iesp.value||0;
-    if(esp>net){esp=net;iesp.value=net.toFixed(2);msg='Part esp\u00e8ces plafonn\u00e9e au montant \u00e0 r\u00e9gler.'}
+    if(esp>net){esp=net;iesp.value=net.toFixed(2);msg='Part espèces plafonnée au montant à régler.'}
     if(esp<0){esp=0;iesp.value='0'}
     icb.value=Math.max(0,+(net-esp).toFixed(2));
   }
-  if(note&&src)note.textContent=msg;
   const cb=+icb.value||0,esp=+iesp.value||0;
+  let pbOk=true;
+  if(pourb>0.004&&(icb.value!==''||iesp.value!=='')){
+    const part=pourbMode==='CB'?cb:esp;
+    if(part<pourb-0.001){pbOk=false;msg='Le pourboire ('+eur(pourb)+') doit tenir dans la part '+(pourbMode==='CB'?'carte':'espèces')+'.'}
+  }
+  if(note&&(src||!pbOk||note.textContent))note.textContent=msg;
   const reste=+(net-cb-esp).toFixed(2),equilibre=Math.abs(reste)<0.01;
-  $('#mixinfo').innerHTML=`<div class="l">Reste \u00e0 r\u00e9partir</div><div class="v" style="color:${equilibre?'var(--vert)':'var(--rouge)'}">${eur(reste)}</div>`;
+  $('#mixinfo').innerHTML=`<div class="l">Reste à répartir</div><div class="v" style="color:${equilibre?'var(--vert)':'var(--rouge)'}">${eur(reste)}</div>`;
   const ir=$('#recumix'),zr=$('#rendumix');
   let recuOk=true;
   if(ir&&zr){
@@ -1540,24 +1584,30 @@ function calcMix(src){
       zr.style.display='';
       zr.innerHTML=recuOk
         ?`<div class="l">Rendu monnaie</div><div class="v" style="color:var(--vert)">${eur(recu-esp)}</div>`
-        :`<div class="l">Esp\u00e8ces re\u00e7ues insuffisantes</div><div class="v" style="color:var(--rouge)">il manque ${eur(esp-recu)}</div>`;
+        :`<div class="l">Espèces reçues insuffisantes</div><div class="v" style="color:var(--rouge)">il manque ${eur(esp-recu)}</div>`;
     }
   }
-  activerValider(equilibre&&recuOk);
+  activerValider(equilibre&&recuOk&&pbOk);
 }
 async function validerVente(){
   if(!S.panier.length)return;
-  const net=aRegler();
-  let regs=[],rendu=0;
-  if(regMode==='CB')regs=[{mode:'CB',montant:net}];
-  else if(regMode==='ESP'){const r=+($('#recu')||{}).value||0;if(r<net-0.001)return toast('Esp\u00e8ces re\u00e7ues insuffisantes','ko');regs=[{mode:'ESP',montant:net}];rendu=r-net}
-  else{const cb=+$('#pcb').value||0,esp=+$('#pesp').value||0;
-    if(Math.abs(cb+esp-net)>0.01)return toast('La r\u00e9partition ne correspond pas au total','ko');
-    const rm=($('#recumix')||{}).value;if(rm&&esp>0&&(+rm)<esp-0.001)return toast('Esp\u00e8ces re\u00e7ues insuffisantes','ko');
-    if(cb>0)regs.push({mode:'CB',montant:+cb.toFixed(2)});if(esp>0)regs.push({mode:'ESP',montant:+esp.toFixed(2)});
-    if(rm&&esp>0)rendu=(+rm)-esp}
+  const net=aRegler(),tot=aEncaisser();
+  let regs=[],rendu=0,pb=null;
+  if(regMode==='CB'){regs=[{mode:'CB',montant:net}];if(pourb>0.004)pb={montant:pourb,mode:'CB'}}
+  else if(regMode==='ESP'){const r=+($('#recu')||{}).value||0;if(r<tot-0.001)return toast('Espèces reçues insuffisantes','ko');
+    regs=[{mode:'ESP',montant:net}];rendu=r-tot;if(pourb>0.004)pb={montant:pourb,mode:'ESP'}}
+  else{let cb=+$('#pcb').value||0,esp=+$('#pesp').value||0;
+    if(Math.abs(cb+esp-tot)>0.01)return toast('La répartition ne correspond pas au total','ko');
+    const rm=($('#recumix')||{}).value;if(rm&&esp>0&&(+rm)<esp-0.001)return toast('Espèces reçues insuffisantes','ko');
+    if(rm&&esp>0)rendu=(+rm)-esp;
+    if(pourb>0.004){
+      if(pourbMode==='CB')cb-=pourb;else esp-=pourb;
+      if(cb<-0.001||esp<-0.001)return toast('Le pourboire doit tenir dans la part '+(pourbMode==='CB'?'carte':'espèces'),'ko');
+      pb={montant:pourb,mode:pourbMode};
+    }
+    if(cb>0.004)regs.push({mode:'CB',montant:+cb.toFixed(2)});if(esp>0.004)regs.push({mode:'ESP',montant:+esp.toFixed(2)})}
   const b=$('#btnVal');if(b){b.innerHTML='<span class="spin"></span>';b.disabled=true}
-  finaliserVente(regs,null,rendu);
+  finaliserVente(regs,null,rendu,pb);
 }
 /* Solde n\u00e9gatif ou nul : boutons directs dans la barre du panier */
 function solderCredit(mode){
@@ -1584,7 +1634,7 @@ function ecrireVente(batch,vente){
     batch.set(col('mouvements').doc(),{ts:Date.now(),date:today(),ref:l.ref,nom:l.nom,type:'VENTE',qte:-l.qte,vendeur:S.vendeur.nom,com:vente.num});
   });
 }
-function finaliserVente(regsPaiement,modeSolde,rendu){
+function finaliserVente(regsPaiement,modeSolde,rendu,pb){
   const t=totaux(),p=planCredits(),E=S.echange;
   const batch=db.batch();
   const regs=[];
@@ -1592,6 +1642,7 @@ function finaliserVente(regsPaiement,modeSolde,rendu){
   p.avs.filter(a=>a.used>0).forEach(a=>regs.push({mode:'AVOIR',montant:a.used,avoir:a.num}));
   regs.push(...(regsPaiement||[]));
   const vente=construireVente(t,regs);
+  if(pb&&pb.montant>0.004)vente.pourboire={montant:+pb.montant.toFixed(2),mode:pb.mode};
   // nouvel avoir unique : reliquat des avoirs + \u00e9ventuel exc\u00e9dent d'\u00e9change mis en avoir
   const exEAvoir=E&&p.exE>0.004&&modeSolde==='AVOIR'?p.exE:0;
   const exEEsp=E&&p.exE>0.004&&modeSolde!=='AVOIR'?p.exE:0;
@@ -1627,7 +1678,8 @@ function apresVente(v,rendu,renduEchange){
   chargerLib('pdf').catch(()=>{}); // pr\u00eat avant un appui sur PDF/Partager
   modale(`<h2 style="color:var(--vert)">\u2713 ${v.echangeRetour?'\u00c9change enregistr\u00e9':'Vente enregistr\u00e9e'}</h2>
    <div class="kpi" style="margin-bottom:8px"><div class="l">Ticket ${esc(v.num)}</div><div class="v">${eur(v.total)}</div>
-    <div class="d">${v.reglements.map(r=>libMode(r.mode)+' '+eur(r.montant)).join(' + ')}${rendu>0.004?' \u00b7 <b>rendu '+eur(rendu)+'</b>':''}</div></div>
+    <div class="d">${v.reglements.map(r=>libMode(r.mode)+' '+eur(r.montant)).join(' + ')}${rendu>0.004?' \u00b7 <b>rendu '+eur(rendu)+'</b>':''}</div>
+    ${v.pourboire?`<div class="d" style="color:var(--or-fonce)">+ pourboire ${eur(v.pourboire.montant)} (${libMode(v.pourboire.mode).toLowerCase()}) \u2192 cagnotte</div>`:''}</div>
    ${v.echangeRetour?`<div class="kpi" style="margin-bottom:8px;background:var(--or-pale)"><div class="l">\u00c9change \u2014 retour ${esc(v.echangeRetour.num)}</div>
      <div class="d">Cr\u00e9dit ${eur(v.echangeRetour.credit)} \u00b7 ${v.echangeRetour.solde>0.004?'pay\u00e9 par le client '+eur(v.echangeRetour.solde)
        :v.echangeRetour.solde<-0.004?(v.echangeRetour.soldeMode==='AVOIR'?'mis en avoir '+eur(-v.echangeRetour.solde):'<b>\u00e0 rendre en esp\u00e8ces '+eur(-v.echangeRetour.solde)+'</b>'):'rien \u00e0 r\u00e9gler'}</div></div>`:''}
@@ -2960,19 +3012,21 @@ async function enregistrerInventaire(zero){
 
 /* ============ R\u00c9SUM\u00c9S JOURNALIERS (statistiques rapides) ============ */
 function cleResume(s){return String(s||'\u2014').replace(/[.\/\[\]*~`]/g,' ').trim()||'\u2014'}
-function resumeVide(){return {ca:0,marge:0,qte:0,nbt:0,nbDocs:0,rem:0,modes:{CB:0,ESP:0,AVOIR:0,NR:0},vend:{},prod:{}}}
+function resumeVide(){return {ca:0,marge:0,qte:0,nbt:0,nbDocs:0,rem:0,modes:{CB:0,ESP:0,AVOIR:0,NR:0},pourb:{CB:0,ESP:0},nbPourb:0,vend:{},prod:{}}}
 function ajouterAuResume(R,v){
   R.ca+=(+v.total||0);R.marge+=(+v.marge||0);R.rem+=(+v.remiseTotale||0);R.nbDocs+=1;
   if(v.type!=='RETOUR')R.nbt+=1;
   (v.lignes||[]).forEach(l=>{R.qte+=(+l.qte||0);const k=cleResume(l.nom);const p=R.prod[k]||(R.prod[k]={ca:0,q:0});p.ca+=(+l.total||0);p.q+=(+l.qte||0)});
   (v.reglements&&v.reglements.length?v.reglements:[{mode:v.mode||'NR',montant:v.total}])
     .forEach(r=>{if(r.mode==='ECHANGE')return;const m=['CB','ESP','AVOIR'].includes(r.mode)?r.mode:'NR';R.modes[m]+=(+r.montant||0)});
+  if(v.pourboire&&+v.pourboire.montant){const m=v.pourboire.mode==='ESP'?'ESP':'CB';R.pourb[m]=(R.pourb[m]||0)+(+v.pourboire.montant);R.nbPourb=(R.nbPourb||0)+1}
   const kv=cleResume(vendeurDe(v));R.vend[kv]=(R.vend[kv]||0)+(+v.total||0);
   return R;
 }
 function fusionnerResumes(A,B){
   ['ca','marge','qte','nbt','nbDocs','rem'].forEach(k=>A[k]+=(+B[k]||0));
   Object.keys(B.modes||{}).forEach(m=>A.modes[m]=(A.modes[m]||0)+(+B.modes[m]||0));
+  Object.keys(B.pourb||{}).forEach(m=>A.pourb[m]=(A.pourb[m]||0)+(+B.pourb[m]||0));A.nbPourb=(A.nbPourb||0)+(+B.nbPourb||0);
   Object.keys(B.vend||{}).forEach(k=>A.vend[k]=(A.vend[k]||0)+(+B.vend[k]||0));
   Object.keys(B.prod||{}).forEach(k=>{const p=A.prod[k]||(A.prod[k]={ca:0,q:0});p.ca+=(+(B.prod[k]||{}).ca||0);p.q+=(+(B.prod[k]||{}).q||0)});
   return A;
@@ -2982,6 +3036,7 @@ function incrementsResume(R){
   const inc=n=>firebase.firestore.FieldValue.increment(+(+n).toFixed(2));
   const o={ca:inc(R.ca),marge:inc(R.marge),qte:inc(R.qte),nbt:inc(R.nbt),nbDocs:inc(R.nbDocs),rem:inc(R.rem),modes:{},vend:{},prod:{}};
   Object.keys(R.modes).forEach(m=>{if(R.modes[m])o.modes[m]=inc(R.modes[m])});
+  if(R.nbPourb){o.pourb={};Object.keys(R.pourb).forEach(m=>{if(R.pourb[m])o.pourb[m]=inc(R.pourb[m])});o.nbPourb=inc(R.nbPourb)}
   Object.keys(R.vend).forEach(k=>o.vend[k]=inc(R.vend[k]));
   Object.keys(R.prod).forEach(k=>o.prod[k]={ca:inc(R.prod[k].ca),q:inc(R.prod[k].q)});
   return o;
@@ -3017,7 +3072,7 @@ async function recalculerResumes(){
     for(const d of dates){
       const R=parJour[d];const arr=o=>{const r={};Object.keys(o).forEach(x=>r[x]=+(+o[x]).toFixed(2));return r};
       b.set(col('resumes').doc(d),{date:d,maj:Date.now(),ca:+R.ca.toFixed(2),marge:+R.marge.toFixed(2),qte:R.qte,nbt:R.nbt,nbDocs:R.nbDocs,rem:+R.rem.toFixed(2),
-        modes:arr(R.modes),vend:arr(R.vend),prod:Object.fromEntries(Object.entries(R.prod).map(([x,p])=>[x,{ca:+p.ca.toFixed(2),q:p.q}]))});
+        modes:arr(R.modes),pourb:arr(R.pourb),nbPourb:R.nbPourb||0,vend:arr(R.vend),prod:Object.fromEntries(Object.entries(R.prod).map(([x,p])=>[x,{ca:+p.ca.toFixed(2),q:p.q}]))});
       if(++k>=400){await suivre(b.commit());b=db.batch();k=0}
     }
     if(k)await suivre(b.commit());
@@ -3105,6 +3160,7 @@ function rendreStats(R,mes,a,b){
        const val=parMode[m[0]],pc=ca?Math.max(0,Math.round(val/ca*100)):0;
        return val?`<div class="barline"><span class="nm">${m[1]}</span><span class="bb"><i style="width:${pc}%"></i></span><span class="vl">${eur(val)}</span></div>`:''}).join('')||'<p class="muted">Aucune vente</p>'}
    </div>
+   ${carteCagnotte(R)}
    <div class="card"><h3>Top produits</h3>
      ${top.length?top.map(p=>`<div class="barline"><span class="nm">${esc(p[0])}</span>
        <span class="bb"><i style="width:${p[1].ca/maxp*100}%"></i></span>
@@ -3122,13 +3178,22 @@ function rendreStats(R,mes,a,b){
   if(!mes&&ticketsOuverts)chargerTicketsPeriode(a,b);
   z.dataset.a=a||'';z.dataset.b=b||'';
 }
+function carteCagnotte(R){
+  const p=R.pourb||{},cb=+p.CB||0,esp=+p.ESP||0,tot=cb+esp,n=+R.nbPourb||0;
+  return `<div class="card"><h3>Pourboires <span class="muted" style="font-weight:500">— cagnotte commune, hors chiffre d’affaires</span></h3>
+    ${tot>0.004?`<div class="kpis k3" style="margin:0">
+      <div class="kpi"><div class="l">Total</div><div class="v" style="color:var(--or-fonce)">${eur(tot)}</div><div class="d">${nb(n)} pourboire(s)</div></div>
+      <div class="kpi"><div class="l">Par carte</div><div class="v">${eur(cb)}</div><div class="d">arrivés sur le compte de la boutique</div></div>
+      <div class="kpi"><div class="l">En espèces</div><div class="v">${eur(esp)}</div><div class="d">dans le tiroir-caisse</div></div></div>`
+    :'<p class="muted">Aucun pourboire sur la période</p>'}</div>`;
+}
 function lignesTickets(liste){
   return liste.slice().sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,40).map(v=>`<tr>
        <td data-l="Date">${dateFr(v.date)}</td><td><b>${esc(v.num)}</b></td>
        <td data-l="Op\u00e9rateur">${esc(vendeurDe(v))}${v.vendeurCorrige?' <span class="pill nr" title="attribution corrig\u00e9e">corrig\u00e9</span>':''}
         ${v.origine==='caisse'?`<button class="btn-icon" title="Corriger l\u2019op\u00e9rateur" style="background:none;color:var(--or-fonce)" onclick="corrigerVendeur('${esc(v.num)}','${esc(vendeurDe(v))}')">\u270E</button>`:''}</td>
        <td data-l="R\u00e8glement"><span class="pill ${({CB:'cb',ESP:'esp',MIX:'mix',AVOIR:'ret',ECHANGE:'mix'})[v.mode]||'nr'}">${({CB:'Carte',ESP:'Esp\u00e8ces',MIX:'Mixte',AVOIR:'Avoir',ECHANGE:'\u00c9change'})[v.mode]||'Non renseign\u00e9'}</span>
-        ${v.type==='RETOUR'?'<span class="pill ret">retour</span>':''}</td>
+        ${v.type==='RETOUR'?'<span class="pill ret">retour</span>':''}${v.pourboire?`<span class="pill pb">+${eur(v.pourboire.montant)} pourboire</span>`:''}</td>
        <td class="tright" data-l="Total"><b style="color:${v.total<0?'var(--rouge)':'inherit'}">${eur(v.total)}</b></td>
        <td class="tright">${v.origine==='caisse'?`<button class="btn sm ghost" onclick="apercuTicket('${esc(v.num)}')">Ticket</button>`:''}</td></tr>`).join('');
 }
@@ -3143,11 +3208,12 @@ async function chargerTicketsPeriode(a,b){
 async function exporterPeriode(){
   try{await chargerLib('xlsx')}catch(e){return toast(e.message,'ko')}
   const [a,b]=bornes(),v=await chargerVentes(a,b);
-  const rows=[['Date','Ticket','Type','Vendeur','Cat\u00e9gorie','Produit','Marque','Qt\u00e9','Prix achat','Prix vente unitaire','Remise','Prix de vente total','Marge','Mode de r\u00e8glement']];
-  v.sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(vt=>vt.lignes.forEach(l=>{
+  const rows=[['Date','Ticket','Type','Vendeur','Cat\u00e9gorie','Produit','Marque','Qt\u00e9','Prix achat','Prix vente unitaire','Remise','Prix de vente total','Marge','Mode de r\u00e8glement','Pourboire','Pourboire pay\u00e9 en']];
+  v.sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(vt=>vt.lignes.forEach((l,i)=>{
     const p=S.produits.find(x=>x.id===l.ref)||{};
     rows.push([vt.date,vt.num,vt.type,vendeurDe(vt),p.cat||'',l.nom,l.marque||p.marque||'',l.qte,l.pa,l.pv,l.remise||0,l.total,
-      +(l.total-(l.pa*l.qte)).toFixed(2),({CB:'CB',ESP:'Esp\u00e8ce',MIX:'Mixte',AVOIR:'Avoir'})[vt.mode]||'Non renseign\u00e9'])}));
+      +(l.total-(l.pa*l.qte)).toFixed(2),({CB:'CB',ESP:'Esp\u00e8ce',MIX:'Mixte',AVOIR:'Avoir'})[vt.mode]||'Non renseign\u00e9',
+      i===0&&vt.pourboire?vt.pourboire.montant:'',i===0&&vt.pourboire?(vt.pourboire.mode==='ESP'?'Esp\u00e8ce':'CB'):''])}));
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'BDD');
   XLSX.writeFile(wb,'Anaqa_ventes_'+a+'_'+b+'.xlsx');
@@ -3816,7 +3882,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.16.0';
+const APP_VERSION='2.17.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
