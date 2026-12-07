@@ -19,7 +19,7 @@ setGlobalOptions({region: REGION, maxInstances: 3, memory: '256MiB'});
 initializeApp();
 const db = getFirestore();
 
-const VAPID_PUBLIQUE = 'BOaYLPfqKsKWwqno76MEbum3welqdd1ERm3ZBELUEj0ZUbZIlhgsRpZykayY6dTWcP4D0wlmdUWAgVegjHy4BKc';
+const VAPID_PUBLIQUE = 'BNezYGxjIqJRqxQbrcT5cxraHI74ZspXMPasmLo9bsetUIiwlaJqOY73Ipv8F91lCldZGlwqsEWZ7V01nymxBRg';
 const VAPID_PRIVEE = defineSecret('VAPID_PRIVEE');
 const SUJET = 'https://anaqashop.github.io/Anaqa-caisse/';
 const TZ = 'Europe/Paris';
