@@ -170,6 +170,21 @@ tr.alerte td{background:#FDF2F0}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:var(--anthracite);color:#fff;padding:12px 20px;border-radius:12px;box-shadow:var(--ombre-f);z-index:900;font-weight:600;font-size:14px;animation:up .25s}
 .toast.ok{background:var(--vert)}.toast.ko{background:var(--rouge)}
+/* Notifications push */
+.notif-bandeau{background:var(--or-pale);box-shadow:none;border:2px solid var(--or-clair);display:flex;gap:12px;align-items:center}
+.notif-bandeau .btn-icon{background:none;font-size:22px;color:var(--gris)}
+#cartenotif{border:2px solid var(--or-clair)}
+.notif-ok{display:flex;align-items:center;gap:8px;background:#E7F3EC;color:var(--vert);border-radius:11px;padding:10px 12px;font-weight:600;margin-bottom:6px}
+.notif-info{background:var(--or-pale);border-radius:11px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+.notif-ligne{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--gris-clair)}
+.notif-ligne>div{flex:1;min-width:0}
+.interr{position:relative;width:51px;height:31px;flex:none;cursor:pointer}
+.interr input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.interr i{position:absolute;inset:0;border-radius:999px;background:var(--gris-clair);transition:background .2s;pointer-events:none}
+.interr i::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.interr input:checked+i{background:var(--vert)}
+.interr input:checked+i::after{transform:translateX(20px)}
+.notif-tel{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 @keyframes up{from{opacity:0;transform:translate(-50%,14px)}}
 .spin{width:19px;height:19px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -666,6 +681,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   try{S.cfg=JSON.parse(localStorage.getItem('ANAQA_FB')||'null')}catch(e){S.cfg=null}
   if(!S.cfg||!S.cfg.apiKey)S.cfg=CFG_DEFAUT;
   S.bid=localStorage.getItem('ANAQA_BID')||BID_DEF;
+  lireNotifUrl();
   demarrerFirebase();
 });
 function demarrerFirebase(){
@@ -3119,6 +3135,7 @@ function vueStats(){
          <input type="date" value="${dateStat}" onchange="if(this.value){dateStat=this.value;vueStats()}"></span>
        ${S.droits.importer?'<button class="btn ghost" onclick="exporterPeriode()">\u2193 Export</button>':''}</div></div>
    <p class="muted" style="margin-bottom:12px">Du ${dateFr(a)} au ${dateFr(b)}</p>
+   ${bandeauNotif()}
    <div id="statz"><div class="card"><span class="spin" style="border-color:#ddd;border-top-color:var(--or)"></span> Calcul\u2026</div></div></div>`;
   const charge=perStat==='jour'?chargerVentes(a,b).then(v=>dessinerStats(v,a,b)):chargerResumes(a,b).then(R=>dessinerStatsResume(R,a,b));
   avecDelai(charge,15000).catch(e=>{
@@ -3573,6 +3590,7 @@ async function appliquerDecoupage(){
 function vueOptions(){
   const admin=S.role==='admin';
   $('#vue').innerHTML=`<div class="page">
+   ${carteNotifications()}
    <div class="card"><div class="repli-hd" onclick="vendeursOuverts=!vendeursOuverts;vueOptions()">
        <h3>Op\u00e9rateurs (${S.users.length})</h3><span class="fleche-panier" style="display:inline-flex">${vendeursOuverts?'\u25B2':'\u25BC'}</span></div>
      ${vendeursOuverts?`<div style="margin-top:12px">
@@ -3649,6 +3667,7 @@ function vueOptions(){
        <button class="btn ghost" onclick="if(confirmerSync('d\u00e9connecter cet appareil'))auth.signOut()">D\u00e9connecter l\u2019appareil</button>
        ${admin?`<button class="btn ghost" onclick="ecranConfig()">Changer de projet Firebase</button>`:''}</div></div>
   </div>`;
+  majCarteNotif();
 }
 async function basculerVendeur(id,reactiver){
   try{await col('utilisateurs').doc(id).update({actif:!!reactiver});toast('Op\u00e9rateur mis \u00e0 jour','ok')}
@@ -3877,12 +3896,134 @@ document.addEventListener('keydown',e=>{
 if('serviceWorker' in navigator&&location.protocol==='https:')
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+/* ============ NOTIFICATIONS PUSH : chaque vente et r\u00e9sum\u00e9 de 20 h sur le t\u00e9l\u00e9phone du dirigeant ============
+   Le t\u00e9l\u00e9phone s'abonne ici (Options) ; l'envoi part des Cloud Functions (dossier functions/).
+   iPhone : iOS 16.4 ou plus, caisse ouverte depuis son ic\u00f4ne sur l'\u00e9cran d'accueil. */
+const VAPID_PUBLIQUE='BOaYLPfqKsKWwqno76MEbum3welqdd1ERm3ZBELUEj0ZUbZIlhgsRpZykayY6dTWcP4D0wlmdUWAgVegjHy4BKc';
+let notifOuverte=null; // {t,c} : notification touch\u00e9e, affich\u00e9e en haut de Stats
+const notifEtat={monId:null,actif:false,abonnes:[],pref:{vente:true,resume:true}};
+/* Ouverture par le toucher d'une notification : ./#stats=<infos> */
+function lireNotifUrl(){
+  const m=location.hash.match(/^#stats(?:=(.*))?$/);if(!m)return false;
+  S.page='stats';perStat='jour';dateStat=today();S.ventesCache=null;
+  notifOuverte=null;if(m[1]){try{notifOuverte=JSON.parse(decodeURIComponent(m[1]))}catch(e){}}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  return true;
+}
+window.addEventListener('hashchange',()=>{if(lireNotifUrl()&&S.vendeur)aller('stats')});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+  const d=e.data||{};if(d.type!=='notif')return;
+  notifOuverte=d.info||null;perStat='jour';dateStat=today();S.ventesCache=null;
+  if(!S.vendeur){S.page='stats';return}
+  if(S.page==='stats'&&$('#statz'))vueStats();else aller('stats');
+});
+function bandeauNotif(){
+  if(!notifOuverte)return '';
+  return `<div class="card notif-bandeau"><span style="font-size:24px">\u{1F514}</span>
+    <div><b>${esc(notifOuverte.t||'')}</b><div class="muted">${esc(notifOuverte.c||'')}</div></div>
+    <button class="btn-icon" onclick="notifOuverte=null;this.closest('.card').remove()" aria-label="Fermer">\u00d7</button></div>`;
+}
+const pushDispo=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const estIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function nomAppareil(){const u=navigator.userAgent;
+  return /iPhone/.test(u)?'iPhone':estIOS()?'iPad':/Android/.test(u)?(/Mobile/.test(u)?'T\u00e9l\u00e9phone Android':'Tablette Android'):/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':'Appareil'}
+async function idAbonnement(sub){return (await sha(sub.endpoint)).slice(0,32)}
+function cleB64(t){const b=atob((t+'='.repeat((4-t.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function enregistrementSW(){
+  let reg=await navigator.serviceWorker.getRegistration();
+  if(!reg)reg=await navigator.serviceWorker.register('sw.js');
+  return reg;
+}
+function carteNotifications(){
+  return `<div class="card" id="cartenotif"><h3>\u{1F514} Notifications sur ce t\u00e9l\u00e9phone</h3><div id="notifcorps"><p class="muted">Chargement\u2026</p></div></div>`;
+}
+function interrupteur(champ,on,titre,desc){
+  return `<div class="notif-ligne"><div><b>${titre}</b><div class="muted">${desc}</div></div>
+    <label class="interr"><input type="checkbox" ${on?'checked':''} onchange="reglerNotif('${champ}',this.checked)"><i></i></label></div>`;
+}
+async function majCarteNotif(){
+  const z=$('#notifcorps');if(!z)return;
+  if(S.role!=='admin'){z.innerHTML='<p class="muted" style="margin:0">R\u00e9serv\u00e9 \u00e0 l\u2019appareil administrateur (le t\u00e9l\u00e9phone du dirigeant).</p>';return}
+  if(!pushDispo()){
+    z.innerHTML=estIOS()?`<div class="notif-info" style="margin:0"><b>Sur iPhone :</b> touchez Partager \u203a \u00ab Sur l\u2019\u00e9cran d\u2019accueil \u00bb,
+      puis ouvrez la caisse depuis cette ic\u00f4ne pour activer les notifications (iOS 16.4 ou plus r\u00e9cent).</div>`
+      :'<p class="muted" style="margin:0">Ce navigateur ne permet pas les notifications. Sur Android, utilisez Chrome.</p>';
+    return;
+  }
+  let sub=null;
+  try{const reg=await navigator.serviceWorker.getRegistration();sub=reg?await reg.pushManager.getSubscription():null}catch(e){}
+  notifEtat.monId=sub?await idAbonnement(sub):null;
+  try{const s=await col('abonnes').get();notifEtat.abonnes=s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){notifEtat.abonnes=[]}
+  const moi=notifEtat.abonnes.find(a=>a.id===notifEtat.monId);
+  notifEtat.actif=!!(sub&&moi&&Notification.permission==='granted');
+  if(moi)notifEtat.pref={vente:moi.vente!==false,resume:moi.resume!==false};
+  const z2=$('#notifcorps');if(!z2)return;
+  const P=notifEtat.pref;
+  const tete=notifEtat.actif?`<div class="notif-ok">\u2713 Activ\u00e9es sur ce ${esc(nomAppareil()==='iPhone'?'iPhone':'t\u00e9l\u00e9phone')}</div>`
+    :`<p class="muted" style="margin:0 0 12px">Recevez une notification sur ce t\u00e9l\u00e9phone \u00e0 chaque vente, et le chiffre du jour chaque soir.</p>
+     ${Notification.permission==='denied'?`<div class="notif-info" style="color:var(--rouge)"><b>Notifications bloqu\u00e9es pour la caisse.</b>
+       ${estIOS()?'R\u00e9glages de l\u2019iPhone \u203a Notifications \u203a Anaqa \u203a Autoriser les notifications.':'Autorisez-les dans les r\u00e9glages du site, puis r\u00e9essayez.'}</div>`:''}
+     <button class="btn xl" style="width:100%;margin-bottom:12px" onclick="activerNotif(this)">\u{1F514} Activer sur ce t\u00e9l\u00e9phone</button>`;
+  const tels=notifEtat.abonnes.length?`<div style="border-top:1px solid var(--gris-clair);padding-top:12px">
+      <div class="muted" style="font-weight:600;margin-bottom:8px">T\u00e9l\u00e9phones qui re\u00e7oivent</div>
+      ${notifEtat.abonnes.sort((a,b)=>(a.cree||0)-(b.cree||0)).map(a=>`<div class="notif-tel"><span>\u{1F4F1} ${esc(a.appareil||'Appareil')}${a.id===notifEtat.monId?' <span class="muted">(ce t\u00e9l\u00e9phone)</span>':''}</span>
+        ${a.id===notifEtat.monId?`<span class="muted">depuis le ${new Date(a.cree||Date.now()).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})}</span>`
+          :`<button class="btn sm ghost" onclick="retirerAbonne('${esc(a.id)}')">Retirer</button>`}</div>`).join('')}</div>`:'';
+  z2.innerHTML=tete
+    +interrupteur('vente',P.vente,'\u00c0 chaque vente','Montant, vendeuse, paiement, nombre d\u2019articles')
+    +interrupteur('resume',P.resume,'R\u00e9sum\u00e9 du jour \u00e0 20 h','Chiffre total de la journ\u00e9e et nombre de ventes')
+    +tels
+    +(notifEtat.actif?`<div class="row" style="margin-top:4px"><button class="btn ghost sm" onclick="essaiNotif(this)">Envoyer un essai</button>
+       <button class="btn ghost sm" style="color:var(--rouge)" onclick="desactiverNotif()">D\u00e9sactiver</button></div>`:'');
+}
+async function activerNotif(btn){
+  // iPhone : la demande d'autorisation doit partir directement du toucher, avant toute autre attente
+  let perm;
+  try{perm=await Notification.requestPermission()}catch(e){perm=Notification.permission}
+  if(perm!=='granted'){toast('Notifications refus\u00e9es sur ce t\u00e9l\u00e9phone','ko');return majCarteNotif()}
+  if(btn)btn.disabled=true;
+  try{
+    const reg=await enregistrementSW();await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:cleB64(VAPID_PUBLIQUE)});
+    const id=await idAbonnement(sub);
+    await col('abonnes').doc(id).set({sub:JSON.parse(JSON.stringify(sub)),appareil:nomAppareil(),
+      vente:notifEtat.pref.vente,resume:notifEtat.pref.resume,cree:Date.now(),uid:S.user.uid,essai:Date.now()});
+    toast('Notifications activ\u00e9es : un essai arrive','ok');
+  }catch(e){toast('Activation impossible : '+(e.code||e.message),'ko')}
+  majCarteNotif();
+}
+async function reglerNotif(champ,val){
+  notifEtat.pref[champ]=val;
+  if(!notifEtat.actif||!notifEtat.monId)return;
+  try{await col('abonnes').doc(notifEtat.monId).update({[champ]:val})}catch(e){toast('Enregistrement impossible : '+(e.code||e.message),'ko')}
+}
+async function essaiNotif(btn){
+  if(!notifEtat.monId)return;
+  if(btn)btn.disabled=true;
+  try{await col('abonnes').doc(notifEtat.monId).update({essai:Date.now()});toast('Essai envoy\u00e9 : il arrive dans quelques secondes','ok')}
+  catch(e){toast('Essai impossible : '+(e.code||e.message),'ko')}
+  setTimeout(()=>{if(btn)btn.disabled=false},4000);
+}
+async function desactiverNotif(){
+  try{
+    const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
+    if(notifEtat.monId)await col('abonnes').doc(notifEtat.monId).delete();
+    if(sub)await sub.unsubscribe();
+    toast('Notifications d\u00e9sactiv\u00e9es sur ce t\u00e9l\u00e9phone','ok');
+  }catch(e){toast('D\u00e9sactivation impossible : '+(e.code||e.message),'ko')}
+  majCarteNotif();
+}
+async function retirerAbonne(id){
+  try{await col('abonnes').doc(id).delete();toast('T\u00e9l\u00e9phone retir\u00e9','ok')}catch(e){toast('Impossible : '+(e.code||e.message),'ko')}
+  majCarteNotif();
+}
+
 function confirmerSync(action){
   if(!enAttente)return true;
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.17.0';
+const APP_VERSION='2.18.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{

@@ -1,4 +1,4 @@
-/* Anaqa Shop — service worker v3
+/* Anaqa Shop — service worker v4
    Page de l'app et manifeste : réseau d'abord (dernière version publiée), cache en secours hors ligne.
    Icônes et bibliothèques externes : cache d'abord. */
 const CACHE='anaqa-v4';
@@ -35,4 +35,24 @@ self.addEventListener('fetch',e=>{
     if(rep&&rep.ok&&(local||u.includes('cdn'))){const cl=rep.clone();caches.open(CACHE).then(c=>c.put(req,cl))}
     return rep;
   })));
+});
+
+/* ---- Notifications push (ventes, résumé de 20 h) envoyées par les Cloud Functions ---- */
+self.addEventListener('push',e=>{
+  let d={};
+  try{d=e.data?e.data.json():{}}catch(x){d={corps:e.data?e.data.text():''}}
+  e.waitUntil(self.registration.showNotification(d.titre||'Anaqa Shop',{
+    body:d.corps||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||undefined,
+    data:{info:d.info||null},lang:'fr'}));
+});
+/* Toucher la notification : ouvre la caisse sur Stats (ou la ramène au premier plan si elle est déjà ouverte) */
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const info=(e.notification.data||{}).info||null;
+  const url=new URL('./#stats'+(info?'='+encodeURIComponent(JSON.stringify(info)):''),self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{
+    const c=l.find(x=>x.url.startsWith(self.registration.scope));
+    if(c){c.postMessage({type:'notif',info});return c.focus().catch(()=>self.clients.openWindow(url))}
+    return self.clients.openWindow(url);
+  }));
 });
