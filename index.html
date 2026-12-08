@@ -565,6 +565,11 @@ tr.neg td{background:#FDECEA}
 
 /* ---------- v2.13.1 : boutons d'envoi du ticket, jamais coupés ---------- */
 .tk-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tk-actions .btn.on{background:var(--or-pale);border-color:var(--or)}
+.envoi-tk{background:var(--creme2);border-radius:12px;padding:12px;margin:-2px 0 12px}
+.envoi-tk label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.envoi-tk .defligne{display:flex;gap:8px}.envoi-tk input{flex:1;min-width:0;font-size:18px}
+.envoi-tk .muted{margin-top:7px}
 .tk-actions .btn{flex:1 1 0;min-width:88px;padding-left:6px!important;padding-right:6px!important;white-space:nowrap}
 @media (max-width:480px){.tk-actions .btn{font-size:15px}}
 
@@ -1703,10 +1708,12 @@ function apresVente(v,rendu,renduEchange){
    <p class="muted" style="margin-bottom:10px">Op\u00e9rateur : <b style="color:var(--anthracite)" id="vv-${esc(v.num)}">${esc(v.vendeur)}</b>
      <button class="btn ghost sm" style="margin-left:8px" onclick="corrigerVendeur('${esc(v.num)}','${esc(v.vendeur)}')">Corriger</button></p>
    <div class="tk-actions">
+     <button class="btn ghost" id="btEnvoiMail" onclick="envoiTicket()">\u2709\uFE0F Par mail</button>
      ${peutSMS()?`<button class="btn ghost" onclick="smsTicket('${v.num}')">SMS</button>`:''}
      <button class="btn ghost" onclick="whatsappTicket('${v.num}')">WhatsApp</button>
      ${peutImprimer()?`<button class="btn ghost" onclick="imprimerTicket('${v.num}')">\u{1F5A8} Imprimer</button>`:''}
      <button class="btn ghost" onclick="pdfTicket('${v.num}')">${libPdf()}</button></div>
+   <div id="envoiTk"></div>
    <button class="btn xl" style="width:100%" onclick="fermer()">Vente suivante</button>`,'');
   dernierTicket=v;
 }
@@ -1757,10 +1764,12 @@ async function apercuTicket(num){
   modale(`<h2>Ticket ${esc(v.num)}</h2>
    <div class="ticket-apercu" id="apercuTk">${htmlTicket(v)}</div>
    <div class="tk-actions">
+     <button class="btn ghost" id="btEnvoiMail" onclick="envoiTicket()">\u2709\uFE0F Par mail</button>
      ${peutSMS()?`<button class="btn ghost" onclick="smsTicket('${esc(v.num)}')">SMS</button>`:''}
      <button class="btn ghost" onclick="whatsappTicket('${esc(v.num)}')">WhatsApp</button>
      ${peutImprimer()?`<button class="btn ghost" onclick="imprimerTicket('${esc(v.num)}')">\u{1F5A8} Imprimer</button>`:''}
      <button class="btn ghost" onclick="pdfTicket('${esc(v.num)}')">${libPdf()}</button></div>
+   <div id="envoiTk"></div>
    <button class="btn" style="width:100%" onclick="fermer()">Fermer</button>`);
   dessinerCodesTicket($('#apercuTk'));
 }
@@ -1855,6 +1864,28 @@ async function smsTicket(num){
   const v=await venteParNum(num);if(!v)return;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   window.location.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(texteTicket(v));
+}
+/* Envoi du ticket par mail : la caisse ouvre l'appli Mail de l'appareil avec l'adresse du client,
+   l'objet et le ticket deja ecrits. La vendeuse n'a plus qu'a appuyer sur Envoyer (rien d'automatique). */
+function envoiTicket(){
+  const z=document.getElementById('envoiTk');if(!z||!dernierTicket)return;
+  document.getElementById('btEnvoiMail').classList.add('on');
+  z.innerHTML=`<div class="envoi-tk">
+    <label for="envoiDest">Adresse mail du client</label>
+    <div class="defligne"><input id="envoiDest" type="email" inputmode="email" placeholder="prenom.nom@exemple.fr" autocapitalize="off"
+       autocomplete="off" onkeydown="if(event.key==='Enter')ouvrirEnvoi()">
+     <button class="btn" onclick="ouvrirEnvoi()">Ouvrir Mail ›</button></div>
+    <div class="muted">Mail s’ouvre avec le ticket déjà écrit : il ne reste qu’à appuyer sur <b>Envoyer</b>.</div></div>`;
+  setTimeout(()=>{const i=document.getElementById('envoiDest');if(i){i.focus();z.scrollIntoView({block:'nearest',behavior:'smooth'})}},60);
+}
+function ouvrirEnvoi(){
+  const v=dernierTicket,i=document.getElementById('envoiDest');if(!v||!i)return;
+  const P=S.params||{},nom=P.nomBoutique||'ANAQA SHOP';
+  const dest=i.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dest)){i.focus();return toast('Adresse mail invalide','ko')}
+  const corps='Bonjour,\n\nVoici votre ticket de caisse.\n\n'+texteTicket(v)+'\n\n'+(P.mention||'Merci de votre visite et à bientôt')+'\n'+nom;
+  attenteRetourTicket=true;
+  window.location.href='mailto:'+encodeURIComponent(dest).replace('%40','@')+'?subject='+encodeURIComponent('Votre ticket '+nom+' du '+dateFr(v.date))+'&body='+encodeURIComponent(corps);
 }
 
 /* ============ RETOURS ============ */
@@ -4023,7 +4054,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.18.0';
+const APP_VERSION='2.19.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
