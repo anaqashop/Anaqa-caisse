@@ -1696,10 +1696,12 @@ function reinitialiserCaisse(){
   S.panier=[];S.remiseTicket=0;S.q='';S.cat='';S.echange=null;S.avoirsPanier=[];panierOuvert=false;majCAJour(true);vueCaisse();
 }
 function apresVente(v,rendu,renduEchange){
+  dernierApres=[rendu||0,renduEchange||0];
   chargerLib('pdf').catch(()=>{}); // pr\u00eat avant un appui sur PDF/Partager
   modale(`<h2 style="color:var(--vert)">\u2713 ${v.echangeRetour?'\u00c9change enregistr\u00e9':'Vente enregistr\u00e9e'}</h2>
    <div class="kpi" style="margin-bottom:8px"><div class="l">Ticket ${esc(v.num)}</div><div class="v">${eur(v.total)}</div>
-    <div class="d">${v.reglements.map(r=>libMode(r.mode)+' '+eur(r.montant)).join(' + ')}${rendu>0.004?' \u00b7 <b>rendu '+eur(rendu)+'</b>':''}</div>
+    <div class="d"><span id="rg-${esc(v.num)}">${v.reglements.map(r=>libMode(r.mode)+' '+eur(r.montant)).join(' + ')}</span>${rendu>0.004?' \u00b7 <b>rendu '+eur(rendu)+'</b>':''}
+      ${peutModifierReglement(v)?`<button class="btn ghost sm" style="margin-left:8px" onclick="modifierReglement('${esc(v.num)}',true)">Modifier</button>`:''}</div>
     ${v.pourboire?`<div class="d" style="color:var(--or-fonce)">+ pourboire ${eur(v.pourboire.montant)} (${libMode(v.pourboire.mode).toLowerCase()}) \u2192 cagnotte</div>`:''}</div>
    ${v.echangeRetour?`<div class="kpi" style="margin-bottom:8px;background:var(--or-pale)"><div class="l">\u00c9change \u2014 retour ${esc(v.echangeRetour.num)}</div>
      <div class="d">Cr\u00e9dit ${eur(v.echangeRetour.credit)} \u00b7 ${v.echangeRetour.solde>0.004?'pay\u00e9 par le client '+eur(v.echangeRetour.solde)
@@ -1717,7 +1719,7 @@ function apresVente(v,rendu,renduEchange){
    <button class="btn xl" style="width:100%" onclick="fermer()">Vente suivante</button>`,'');
   dernierTicket=v;
 }
-let dernierTicket=null;
+let dernierTicket=null,dernierApres=[0,0];
 
 /* ---- Modale g\u00e9n\u00e9rique ---- */
 function modale(html,cls){
@@ -3241,7 +3243,9 @@ function lignesTickets(liste){
        <td data-l="Op\u00e9rateur">${esc(vendeurDe(v))}${v.vendeurCorrige?' <span class="pill nr" title="attribution corrig\u00e9e">corrig\u00e9</span>':''}
         ${v.origine==='caisse'?`<button class="btn-icon" title="Corriger l\u2019op\u00e9rateur" style="background:none;color:var(--or-fonce)" onclick="corrigerVendeur('${esc(v.num)}','${esc(vendeurDe(v))}')">\u270E</button>`:''}</td>
        <td data-l="R\u00e8glement"><span class="pill ${({CB:'cb',ESP:'esp',MIX:'mix',AVOIR:'ret',ECHANGE:'mix'})[v.mode]||'nr'}">${({CB:'Carte',ESP:'Esp\u00e8ces',MIX:'Mixte',AVOIR:'Avoir',ECHANGE:'\u00c9change'})[v.mode]||'Non renseign\u00e9'}</span>
-        ${v.type==='RETOUR'?'<span class="pill ret">retour</span>':''}${v.pourboire?`<span class="pill pb">+${eur(v.pourboire.montant)} pourboire</span>`:''}</td>
+        ${v.type==='RETOUR'?'<span class="pill ret">retour</span>':''}${v.pourboire?`<span class="pill pb">+${eur(v.pourboire.montant)} pourboire</span>`:''}
+        ${peutModifierReglement(v)?`<button class="btn-icon" title="Modifier le r\u00e8glement" style="background:none;color:var(--or-fonce)" onclick="modifierReglement('${esc(v.num)}')">\u270E</button>`:''}
+        ${(v.modifsReglement||[]).length?(h=>`<div class="muted" style="font-size:11.5px;margin-top:2px">modifi\u00e9 le ${dateCourt(h.date||v.date)} \u00e0 ${heureDe(h.ts)} par ${esc(h.par||'?')} \u00b7 avant : ${esc(texteReglement(h.avant||{}))}</div>`)(v.modifsReglement[v.modifsReglement.length-1]):''}</td>
        <td class="tright" data-l="Total"><b style="color:${v.total<0?'var(--rouge)':'inherit'}">${eur(v.total)}</b></td>
        <td class="tright">${v.origine==='caisse'?`<button class="btn sm ghost" onclick="apercuTicket('${esc(v.num)}')">Ticket</button>`:''}</td></tr>`).join('');
 }
@@ -3281,19 +3285,134 @@ function corrigerVendeur(num,actuel){
 }
 async function appliquerCorrection(num,nom,id,avant){
   try{
-    try{const d=await col('ventes').doc(num).get(),v=d.data();
-      if(v&&v.date&&(avant||'')!==nom){const inc=n=>firebase.firestore.FieldValue.increment(+(+n).toFixed(2));
-        await col('resumes').doc(v.date).set({vend:{[cleResume(avant||vendeurDe(v))]:inc(-(+v.total||0)),[cleResume(nom)]:inc(+v.total||0)}},{merge:true})}}catch(e){}
-    await col('ventes').doc(num).update({
+    const v=await venteParNum(num),batch=db.batch();
+    batch.update(col('ventes').doc(num),{
       vendeurCorrige:nom,vendeurCorrigeId:id,
       correction:{par:S.vendeur?S.vendeur.nom:'',ts:Date.now(),date:today(),avant:avant||''}
     });
+    if(v&&v.date&&(avant||'')!==nom){const inc=n=>firebase.firestore.FieldValue.increment(+(+n).toFixed(2));
+      batch.set(col('resumes').doc(v.date),{vend:{[cleResume(avant||vendeurDe(v))]:inc(-(+v.total||0)),[cleResume(nom)]:inc(+v.total||0)}},{merge:true})}
+    suivre(batch.commit()).catch(e=>toast('Correction refus\u00e9e : '+(e.code||e.message),'ko'));
     const e=document.getElementById('vv-'+num);if(e)e.textContent=nom;
     if(dernierTicket&&dernierTicket.num===num)dernierTicket.vendeurCorrige=nom;
     S.ventesCache=null;S.resumesCache=null;fermer();toast('Vente attribu\u00e9e \u00e0 '+nom,'ok');
     if(S.page==='stats')vueStats();
   }catch(e){toast('Refus\u00e9 : '+(e.code||e.message),'ko')}
 }
+
+
+/* ============ MODIFICATION DU MODE DE RÈGLEMENT D'UN TICKET ============
+   Seule la répartition Carte / Espèces (et le mode du pourboire) change : total, articles, avoirs et
+   échanges restent intacts. Le résumé du jour est corrigé dans la même écriture et chaque
+   modification est tracée (qui, quand, règlement d'avant), visible dans Stats et pas sur le ticket. */
+const MODES_FIGES=['AVOIR','ECHANGE'];
+function reglementsDe(v){
+  if(v.reglements&&v.reglements.length)return v.reglements;
+  return MODES_FIGES.includes(v.mode)?[]:[{mode:v.mode||'NR',montant:+v.total||0}];
+}
+function partModifiable(v){return +reglementsDe(v).filter(r=>!MODES_FIGES.includes(r.mode)).reduce((s,r)=>s+(+r.montant||0),0).toFixed(2)}
+function peutModifierReglement(v){return !!v&&(Math.abs(partModifiable(v))>0.004||!!v.pourboire)}
+function texteReglement(v){
+  const r=reglementsDe(v);
+  return (r.length?r.map(x=>libMode(x.mode)+' '+eur(Math.abs(x.montant))).join(' + '):'—')
+    +(v.pourboire?' · pourboire '+libMode(v.pourboire.mode).toLowerCase():'');
+}
+let MR=null;
+async function modifierReglement(num,depuisVente){
+  let v;try{v=await venteParNum(num)}catch(e){}
+  if(!v)return toast('Ticket introuvable','ko');
+  const part=partModifiable(v),A=Math.abs(part),rem=part<0;
+  const libres=reglementsDe(v).filter(r=>!MODES_FIGES.includes(r.mode));
+  const cb=libres.filter(r=>r.mode==='CB').reduce((s,r)=>s+Math.abs(+r.montant||0),0);
+  const esp=libres.filter(r=>r.mode==='ESP').reduce((s,r)=>s+Math.abs(+r.montant||0),0);
+  const mode=cb>0.004&&esp>0.004?'MIX':(esp>0.004?'ESP':(cb>0.004?'CB':'CB'));
+  MR={v,depuisVente:!!depuisVente,A,rem,mode,cb:mode==='MIX'?cb:(mode==='CB'?A:0),pbMode:v.pourboire?v.pourboire.mode:null};
+  const figes=reglementsDe(v).filter(r=>MODES_FIGES.includes(r.mode));
+  const hist=(v.modifsReglement||[]).slice().reverse();
+  modale(`<h2>Modifier le règlement</h2>
+   <p class="muted" style="margin-bottom:12px">Ticket <b style="color:var(--anthracite)">${esc(v.num)}</b> du ${dateFr(v.date)} · ${v.type==='RETOUR'?'remboursement':'total'} <b style="color:var(--anthracite)">${eur(Math.abs(v.total))}</b><br>
+     Le total et les articles ne changent pas.</p>
+   <div class="kpi" style="margin-bottom:14px"><div class="l">Règlement actuel</div><div class="d" style="font-size:14px;color:var(--anthracite)">${esc(texteReglement(v))}</div></div>
+   ${A>0.004?`<div class="muted" style="font-weight:600;margin-bottom:6px">${rem?'Remboursé':'Payé'} ${eur(A)} en</div>
+   <div class="tabs" style="margin-bottom:12px">
+     <button id="mrCB" onclick="mrMode('CB')">Carte bancaire</button>
+     <button id="mrESP" onclick="mrMode('ESP')">Espèces</button>
+     <button id="mrMIX" onclick="mrMode('MIX')">Mixte</button></div>
+   <div id="mrZone"></div>`:''}
+   ${figes.length?`<p class="muted" style="margin:0 0 12px;font-size:12.5px">${figes.map(r=>libMode(r.mode)+' '+eur(Math.abs(r.montant))).join(' + ')} : inchangé${figes.length>1?'s':''}.</p>`:''}
+   ${v.pourboire?`<div class="pourb" style="margin-bottom:12px"><span class="pl">Pourboire de ${eur(v.pourboire.montant)} payé en</span>
+     <div class="tabs petits"><button id="mrPbCB" onclick="mrPb('CB')">Carte</button><button id="mrPbESP" onclick="mrPb('ESP')">Espèces</button></div></div>`:''}
+   ${hist.length?`<div style="border-top:1px solid var(--gris-clair);padding-top:10px;margin-top:4px"><div class="muted" style="font-weight:600;margin-bottom:4px">Déjà modifié</div>
+     ${hist.map(h=>`<div class="muted" style="font-size:12.5px">${esc(dateFr(h.date||''))} à ${heureDe(h.ts)} par ${esc(h.par||'?')} — avant : ${esc(texteReglement(h.avant||{}))}</div>`).join('')}</div>`:''}
+   <div class="modal-ft"><button class="btn ghost" onclick="mrFermer()">Annuler</button>
+    <button class="btn vert" id="mrOk" onclick="enregistrerReglement()">Enregistrer</button></div>`);
+  if(A>0.004)mrMode(mode);
+  if(v.pourboire)mrPb(MR.pbMode);
+  mrVerifier();
+}
+function heureDe(ts){const d=new Date(ts||0);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function mrMode(m){
+  MR.mode=m;
+  ['CB','ESP','MIX'].forEach(x=>{const b=document.getElementById('mr'+x);if(b)b.classList.toggle('on',x===m)});
+  const z=$('#mrZone');if(!z)return;
+  if(m==='MIX'){
+    const cb=MR.cb>0.004&&MR.cb<MR.A-0.004?MR.cb:'';
+    z.innerHTML=`<label class="field"><span>Part carte bancaire</span><input type="number" id="mrcb" step="0.5" min="0" inputmode="decimal" value="${cb}" oninput="mrMix('cb')"></label>
+     <label class="field"><span>Part espèces</span><input type="number" id="mresp" step="0.5" min="0" inputmode="decimal" value="${cb!==''?+(MR.A-cb).toFixed(2):''}" oninput="mrMix('esp')"></label>`;
+  }else z.innerHTML=`<div class="kpi"><div class="l">${m==='CB'?'Carte bancaire':'Espèces'}</div><div class="v">${eur(MR.A)}</div></div>`;
+  mrVerifier();
+}
+function mrMix(source){
+  const cb=$('#mrcb'),es=$('#mresp');
+  if(source==='cb'&&cb.value!=='')es.value=Math.max(0,+(MR.A-(+cb.value||0)).toFixed(2));
+  if(source==='esp'&&es.value!=='')cb.value=Math.max(0,+(MR.A-(+es.value||0)).toFixed(2));
+  mrVerifier();
+}
+function mrPb(m){MR.pbMode=m;['CB','ESP'].forEach(x=>{const b=document.getElementById('mrPb'+x);if(b)b.classList.toggle('on',x===m)});mrVerifier()}
+/* Nouveaux règlements (même signe que l'original : négatifs pour un remboursement), ou null si incohérent */
+function mrNouveaux(){
+  const s=MR.rem?-1:1,A=MR.A,out=reglementsDe(MR.v).filter(r=>MODES_FIGES.includes(r.mode)).map(r=>Object.assign({},r));
+  if(A<=0.004)return out;
+  if(MR.mode==='CB')out.push({mode:'CB',montant:+(s*A).toFixed(2)});
+  else if(MR.mode==='ESP')out.push({mode:'ESP',montant:+(s*A).toFixed(2)});
+  else{const cb=+($('#mrcb')||{}).value||0,es=+($('#mresp')||{}).value||0;
+    if(cb<-0.001||es<-0.001||Math.abs(cb+es-A)>0.01||cb<0.005||es<0.005)return null;
+    out.push({mode:'CB',montant:+(s*cb).toFixed(2)},{mode:'ESP',montant:+(s*es).toFixed(2)})}
+  return out;
+}
+function mrVerifier(){
+  const b=$('#mrOk');if(!b)return;
+  const n=mrNouveaux(),v=MR.v;
+  const pareil=n&&JSON.stringify(n.map(r=>[r.mode,r.montant]))===JSON.stringify(reglementsDe(v).map(r=>[r.mode,+r.montant]))
+    &&(!v.pourboire||v.pourboire.mode===MR.pbMode);
+  b.disabled=!n||pareil;
+}
+function enregistrerReglement(){
+  const v=MR.v,regs=mrNouveaux();if(!regs)return toast('La répartition ne correspond pas au total','ko');
+  const nv=Object.assign({},v,{reglements:regs,mode:regs.length>1?'MIX':(regs[0]?regs[0].mode:v.mode)});
+  if(v.pourboire)nv.pourboire=Object.assign({},v.pourboire,{mode:MR.pbMode});
+  const avant={reglements:reglementsDe(v),mode:v.mode||'NR'};if(v.pourboire)avant.pourboire=v.pourboire;
+  const trace={par:S.vendeur?S.vendeur.nom:'',ts:Date.now(),date:today(),avant};
+  nv.modifsReglement=(v.modifsReglement||[]).concat([trace]);
+  const maj={reglements:nv.reglements,mode:nv.mode,modifsReglement:nv.modifsReglement};
+  if(nv.pourboire)maj.pourboire=nv.pourboire;
+  // écart du résumé du jour : on retire l'ancien règlement et on ajoute le nouveau (CA inchangé)
+  const R0=ajouterAuResume(resumeVide(),v),R1=ajouterAuResume(resumeVide(),nv);
+  const inc=n=>firebase.firestore.FieldValue.increment(+(+n).toFixed(2));
+  const dr={date:v.date,maj:Date.now(),modes:{},pourb:{}};
+  Object.keys(R1.modes).forEach(m=>{const d=R1.modes[m]-R0.modes[m];if(Math.abs(d)>0.004)dr.modes[m]=inc(d)});
+  Object.keys(R1.pourb).forEach(m=>{const d=R1.pourb[m]-R0.pourb[m];if(Math.abs(d)>0.004)dr.pourb[m]=inc(d)});
+  const batch=db.batch();
+  batch.update(col('ventes').doc(v.num),maj);
+  if(v.date)batch.set(col('resumes').doc(v.date),dr,{merge:true});
+  suivre(batch.commit()).catch(e=>toast('Modification refusée : '+(e.code||e.message),'ko'));
+  if(dernierTicket&&dernierTicket.num===v.num)Object.assign(dernierTicket,maj);
+  dernierApres=[0,0]; // le rendu affiché à l'encaissement n'a plus de sens après modification
+  const e=document.getElementById('rg-'+v.num);if(e)e.textContent=texteReglement(nv);
+  S.ventesCache=null;S.resumesCache=null;mrFermer();toast('Règlement modifié : '+texteReglement(nv),'ok');
+  if(S.page==='stats')vueStats();
+}
+function mrFermer(){if(MR&&MR.depuisVente&&dernierTicket)apresVente(dernierTicket,dernierApres[0],dernierApres[1]);else fermer()}
 
 
 /* ============ CORRECTION DES NOMS PAR FICHIER EXCEL ============ */
@@ -4054,7 +4173,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.19.0';
+const APP_VERSION='2.20.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{

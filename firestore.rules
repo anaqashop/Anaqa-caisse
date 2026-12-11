@@ -32,14 +32,18 @@ service cloud.firestore {
         allow update: if estAdmin() || (connecte() && champs(['stock']));
       }
 
-      // Ventes et retours : création seule. Aucune modification. Suppression uniquement
+      // Ventes et retours : création, puis seulement deux corrections possibles (tracées dans le ticket) :
+      // le mode de règlement (« Modifier le règlement ») et l'opérateur (« Corriger l'opérateur »).
+      // Total, articles et date ne peuvent jamais changer. Suppression uniquement
       // par l'admin en mode test (bouton « Réinitialiser les données de test »).
       match /ventes/{id} {
         allow read:   if connecte();
         allow create: if connecte()
                       && request.resource.data.total is number
                       && request.resource.data.date is string;
-        allow update: if false;
+        allow update: if connecte()
+                      && champs(['reglements','mode','pourboire','modifsReglement',
+                                 'vendeurCorrige','vendeurCorrigeId','correction']);
         allow delete: if estAdmin() && modeTest();
       }
 
