@@ -1275,13 +1275,13 @@ function dessinerGrille(){
 const tuiles=new Map();
 function tuile(p,fav){
   const pk=estPack(p),st=stockAff(p),seuil=+p.seuil||0,bas=!pk&&seuil>0&&st<=seuil,img=S.vignettes[p.id]||'';
-  const sig=[fav?1:0,p.nom,p.marque,p.cat,st,seuil,p.pv,p.favori?1:0,pk?1:0].join('|');
+  const sig=[fav?1:0,p.nom,p.marque,p.cat,st,seuil,p.pv,p.favori?1:0,pk?1:0,aJumeau(p)?1:0].join('|');
   const t=tuiles.get(p.id);if(t&&t.sig===sig&&t.img===img)return t.el;
   const tpl=document.createElement('template');
   tpl.innerHTML=`<button class="pastille-prod ${st<=0&&!fav?'rupture':''} ${fav?'mode-fav':''}" onclick="${fav?`epingler('${p.id}')`:`ajouter('${p.id}')`}">
       <span class="fav ${p.favori?'on':''}" onclick="event.stopPropagation();basculerFavori('${p.id}')">${p.favori?'\u2605':'\u2606'}</span>
       ${img?'<img class="vign" alt="" loading="lazy">':''}
-      <span class="n">${esc(p.nom)}</span>${p.marque?`<span class="mq">${esc(p.marque)}</span>`:''}
+      <span class="n">${esc(p.nom)}</span>${mqTuile(p)}
       ${fav?`<span class="s">${p.favori?'d\u00e9j\u00e0 favori':esc(p.cat||'')}</span><span class="epingle">${p.favori?'\u2605 \u00e9ping\u00e9':'+ Favoris'}</span>`
            :`<span class="s ${bas?'bas':''}">${pk?'<span class="pk">pack</span> ':''}${st<=0?'rupture':(pk?nb(st)+' dispo':'stock '+nb(st))}</span><span class="p">${eur(p.pv)}</span>`}
       </button>`;
@@ -1297,7 +1297,7 @@ async function epingler(id){
 function ajouter(id){
   const p=S.produits.find(x=>x.id===id);if(!p)return;
   const l=S.panier.find(x=>x.ref===p.id);
-  if(l)l.qte++;else S.panier.push(Object.assign({ref:p.id,nom:nomComplet(p),marque:p.marque||'',pa:+p.pa||0,pv:+p.pv||0,qte:1,remise:0},
+  if(l)l.qte++;else S.panier.push(Object.assign({ref:p.id,nom:nomComplet(p)+(aJumeau(p)&&p.cat?' ('+p.cat+')':''),marque:p.marque||'',pa:+p.pa||0,pv:+p.pv||0,qte:1,remise:0},
     estPack(p)?{pack:p.pack.map(c=>({ref:c.ref,qte:+c.qte||1,nom:c.nom||''}))}:{}));
   if(navigator.vibrate)navigator.vibrate(12);
   const pa=$('#panier');
@@ -1909,7 +1909,7 @@ function vueRetour(){
     const z=$('#rsug');
     if(q.length<2)return z.innerHTML='';
     z.innerHTML=S.produits.filter(p=>(p.nom+' '+(p.marque||'')).toLowerCase().includes(q)).slice(0,18)
-      .map(p=>`<button class="pastille-prod" onclick="chercherVentes('${p.id}')"><span class="n">${esc(p.nom)}</span>${p.marque?`<span class="mq">${esc(p.marque)}</span>`:''}<span class="p">${eur(p.pv)}</span></button>`).join('')||'<p class="muted">Aucun produit</p>';
+      .map(p=>`<button class="pastille-prod" onclick="chercherVentes('${p.id}')"><span class="n">${esc(p.nom)}</span>${mqTuile(p)}<span class="p">${eur(p.pv)}</span></button>`).join('')||'<p class="muted">Aucun produit</p>';
   });
 }
 async function chercherParTicket(){
@@ -2104,7 +2104,7 @@ function editerProduit(id){
    <label class="field"><span>1. Cat\u00e9gorie</span>
      <select id="ec" onchange="changerCat()">${['',...cats].map(c=>`<option value="${esc(c)}" ${p.cat===c?'selected':''}>${c?esc(c):'\u2014 choisir \u2014'}</option>`).join('')}
        <option value="__new">+ Nouvelle cat\u00e9gorie\u2026</option></select></label>
-   <label class="field hidden" id="wnc"><span>Nom de la nouvelle cat\u00e9gorie</span><input type="text" id="enc" placeholder="Ex. Maroquinerie"></label>
+   <label class="field hidden" id="wnc"><span>Nom de la nouvelle cat\u00e9gorie</span><input type="text" id="enc" placeholder="Ex. Maroquinerie" oninput="prefillProduit()"></label>
    <label class="field"><span>2. Nom / r\u00e9f\u00e9rence <span class="muted">(choisis un produit existant pour reprendre ses prix)</span></span>
      <input type="text" id="en" list="lnoms" value="${esc(p.nom)}" ${id?'':'autofocus'} oninput="prefillProduit()">
      <datalist id="lnoms"></datalist></label>
@@ -2217,7 +2217,7 @@ function changerCat(){
   const s=$('#ec'),w=$('#wnc');
   if(s.value==='__new'){w.classList.remove('hidden');const i=$('#enc');if(i)i.focus()}
   else w.classList.add('hidden');
-  majListeNoms();
+  majListeNoms();prefillProduit();
 }
 function changerMarque(){
   const s=$('#emq'),w=$('#wnm');
@@ -2241,33 +2241,43 @@ function majListeNoms(){
   d.innerHTML=noms.map(n=>`<option value="${esc(n)}"></option>`).join('');
 }
 function prefillProduit(){
-  const nom=($('#en').value||'').trim().toLowerCase(),z=$('#alertedbl');
-  const mq=marqueSaisie().toLowerCase();
-  const memeNom=S.produits.filter(x=>x.nom.toLowerCase()===nom&&x.id!==ficheEnCours);
+  const nom=cleNom($('#en').value||''),z=$('#alertedbl');
+  const mq=cleNom(marqueSaisie());
+  const memeNom=S.produits.filter(x=>cleNom(x.nom)===nom&&x.id!==ficheEnCours);
   if(!memeNom.length){if(z)z.innerHTML='';return}
-  const exact=memeNom.find(x=>(x.marque||'').toLowerCase()===mq);
-  const src=exact||memeNom[0];
+  const memeMq=memeNom.filter(x=>cleNom(x.marque||'')===mq);
+  const src=memeMq[0]||memeNom[0];
   if(!ficheEnCours){
     $('#epa').value=src.pa||0;$('#epv').value=src.pv||0;$('#ese').value=src.seuil||0;
-    if($('#ec')&&src.cat&&$('#ec').value!=='__new')$('#ec').value=src.cat;
+    // la cat\u00e9gorie n'est reprise que si elle n'a pas encore \u00e9t\u00e9 choisie
+    if($('#ec')&&src.cat&&!$('#ec').value){$('#ec').value=src.cat;majListeNoms()}
   }
   if(!z)return;
+  const cat=catSaisie();
+  const exact=memeMq.find(x=>cleNom(x.cat||'')===cleNom(cat));
+  const ou=x=>esc(x.marque||'sans marque')+' ('+esc(x.cat||'sans cat\u00e9gorie')+')';
   z.innerHTML=exact
     ?`<div class="card" style="background:#FDECEA;box-shadow:none;padding:10px 12px;margin-bottom:12px">
-       <b>${esc(nomComplet(exact))}</b> existe d\u00e9j\u00e0 (stock ${nb(exact.stock||0)}).
+       <b>${esc(nomComplet(exact))}</b> existe d\u00e9j\u00e0 en ${esc(exact.cat||'sans cat\u00e9gorie')} (stock ${nb(exact.stock||0)}).
        <button class="btn ghost sm" style="margin-top:8px" onclick="fermer();editerProduit('${exact.id}')">Ouvrir la fiche existante</button></div>`
     :`<div class="card" style="background:var(--or-pale);box-shadow:none;padding:10px 12px;margin-bottom:12px">
-       ${ficheEnCours?'':'Prix repris de <b>'+esc(nomComplet(src))+'</b>. '}Ce produit existe en : ${memeNom.map(x=>esc(x.marque||'sans marque')).join(', ')}.</div>`;
+       ${ficheEnCours?'':'Prix repris de <b>'+esc(nomComplet(src))+'</b>. '}Ce nom existe en : ${memeNom.map(ou).join(', ')}.
+       ${memeMq.length&&cat?'<br>Ici en <b>'+esc(cat)+'</b> : c\u2019est une fiche s\u00e9par\u00e9e, avec son propre stock.':''}</div>`;
 }
 async function sauverProduit(id){
   const nom=majuscule($('#en').value);if(!nom)return toast('Nom obligatoire','ko');
   const cat=catSaisie();if(!cat)return toast('Cat\u00e9gorie obligatoire','ko');
   const marque=marqueSaisie();
   const libelle=nom+(marque?' '+marque:'');
-  const dbl=S.produits.find(p=>p.id!==id&&p.nom.toLowerCase()===nom.toLowerCase()&&(p.marque||'').toLowerCase()===marque.toLowerCase());
-  if(dbl)return toast('\u00ab '+nomComplet(dbl)+' \u00bb existe d\u00e9j\u00e0 \u2014 ouvre sa fiche','ko');
+  const dbl=S.produits.find(p=>p.id!==id&&memeFiche(p,nom,marque,cat));
+  if(dbl)return toast('\u00ab '+nomComplet(dbl)+' \u00bb existe d\u00e9j\u00e0 en '+cat+' \u2014 ouvre sa fiche','ko');
+  const cbSaisi=$('#ecb').value.trim(),avant=id?prodParId(id):null;
+  if(cbSaisi&&(!avant||cleNom(avant.codeBarre||'')!==cleNom(cbSaisi))){
+    const autre=codeBarreUtilise(cbSaisi,id);
+    if(autre)return toast('Code-barres d\u00e9j\u00e0 utilis\u00e9 par \u00ab '+nomComplet(autre)+' \u00bb ('+(autre.cat||'')+')','ko');
+  }
   const d={nom,cat,marque,pa:+$('#epa').value||0,pv:+$('#epv').value||0,
-    seuil:+$('#ese').value||0,codeBarre:$('#ecb').value.trim()||libelle,
+    seuil:+$('#ese').value||0,codeBarre:cbSaisi||codeBarreDefaut(libelle,cat,id),
     dateEntree:$('#ede').value||today(),
     favori:$('#efa').checked,actif:$('#eac').checked,maj:Date.now()};
   const pk=!!($('#epk')&&$('#epk').checked);
@@ -2281,8 +2291,7 @@ async function sauverProduit(id){
   try{
     if(id)await col('produits').doc(id).update(d);
     else if(pk){
-      const nid=slug(libelle);pid=nid;
-      if(S.produits.find(p=>p.id===nid))return toast('Ce produit existe d\u00e9j\u00e0 \u2014 ouvre sa fiche','ko');
+      const nid=idNouvelleFiche(libelle,cat);pid=nid;
       d.stock=0;
       await col('produits').doc(nid).set(d);
       if(!S.produits.find(p=>p.id===nid))S.produits.push(Object.assign({id:nid},d));
@@ -2293,8 +2302,7 @@ async function sauverProduit(id){
       nouvelEtq={id:nid,qte:Math.max(1,stockPack(d))};
     }
     else{
-      const nid=slug(libelle);pid=nid;
-      if(S.produits.find(p=>p.id===nid))return toast('Ce produit existe d\u00e9j\u00e0 \u2014 ouvre sa fiche','ko');
+      const nid=idNouvelleFiche(libelle,cat);pid=nid;
       d.stock=+$('#est').value||0;
       await col('produits').doc(nid).set(d);
       if(d.stock)await col('mouvements').add({ts:Date.now(),date:d.dateEntree,ref:nid,nom:nomComplet(d),type:'ENTREE',qte:d.stock,vendeur:S.vendeur?S.vendeur.nom:'',com:'Cr\u00e9ation de fiche'});
@@ -2367,7 +2375,30 @@ function repointerPacks(b,anciens,nouveau){
   return n;
 }
 function cleNom(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
-function cleProd(p){return cleNom(p.nom)+'|'+cleNom(p.marque||'')}
+function cleProd(p){return cleNom(p.nom)+'|'+cleNom(p.marque||'')+'|'+cleNom(p.cat||'')}
+/* m\u00eame fiche = m\u00eame nom, m\u00eame marque ET m\u00eame cat\u00e9gorie (Halima \u00b7 El Nabil peut exister en Parfum et en Airfreshner) */
+function memeFiche(p,nom,marque,cat){return cleNom(p.nom)===cleNom(nom)&&cleNom(p.marque||'')===cleNom(marque||'')&&cleNom(p.cat||'')===cleNom(cat||'')}
+/* identifiant d'une nouvelle fiche : nom + marque, avec la cat\u00e9gorie en plus si cet identifiant est d\u00e9j\u00e0 pris */
+function idNouvelleFiche(libelle,cat){
+  const pris=id=>S.produits.some(p=>p.id===id);
+  let id=slug(libelle);if(!pris(id))return id;
+  const base=slug(libelle+' '+(cat||''));id=base;
+  for(let n=2;pris(id);n++)id=base.slice(0,55)+'-'+n;
+  return id;
+}
+/* code-barres par d\u00e9faut : nom + marque, avec la cat\u00e9gorie en plus si un autre produit l'utilise d\u00e9j\u00e0 */
+function codeBarreUtilise(code,saufId){return S.produits.find(p=>p.id!==saufId&&p.actif!==false&&cleNom(p.codeBarre||'')===cleNom(code))}
+function codeBarreDefaut(libelle,cat,saufId){return cat&&codeBarreUtilise(libelle,saufId)?libelle+' '+cat:libelle}
+/* deux produits actifs au m\u00eame nom et \u00e0 la m\u00eame marque (cat\u00e9gories diff\u00e9rentes) : on affiche leur cat\u00e9gorie pour les distinguer */
+let jumCache={l:null,n:-1,m:null};
+function aJumeau(p){
+  if(jumCache.l!==S.produits||jumCache.n!==S.produits.length){
+    const m={};S.produits.forEach(x=>{if(x.actif===false)return;const k=cleNom(x.nom)+'|'+cleNom(x.marque||'');m[k]=(m[k]||0)+1});
+    jumCache={l:S.produits,n:S.produits.length,m};
+  }
+  return p.actif!==false&&(jumCache.m[cleNom(p.nom)+'|'+cleNom(p.marque||'')]||0)>1;
+}
+function mqTuile(p){const t=[p.marque,aJumeau(p)?p.cat:''].filter(Boolean).join(' \u00b7 ');return t?`<span class="mq">${esc(t)}</span>`:''}
 function groupesDoublons(){
   const m={};S.produits.forEach(p=>{const k=cleProd(p);(m[k]=m[k]||[]).push(p)});
   // un groupe n'est un doublon que s'il reste au moins deux fiches actives
@@ -2648,12 +2679,11 @@ async function creerViaEntree(suivant){
   const nom=majuscule(($('#cn')||{}).value||'');if(!nom)return toast('Nom du produit obligatoire','ko');
   const sm=$('#cmq').value,marque=canonMarque(sm==='__new'?majuscule(($('#cmqn')||{}).value||''):sm);
   const q=Math.round(+$('#mq').value);if(isNaN(q)||q<0)return toast('Quantit\u00e9 manquante','ko');
-  const ex=S.produits.find(p=>p.nom.toLowerCase()===nom.toLowerCase()&&(p.marque||'').toLowerCase()===marque.toLowerCase());
-  if(ex)return toast('\u00ab '+nomComplet(ex)+' \u00bb existe d\u00e9j\u00e0 \u2014 choisis-le dans la liste','ko');
+  const ex=S.produits.find(p=>memeFiche(p,nom,marque,cat));
+  if(ex)return toast('\u00ab '+nomComplet(ex)+' \u00bb existe d\u00e9j\u00e0 en '+cat+' \u2014 choisis-le dans la liste','ko');
   const lot=+($('#mpa')||{}).value||0,pv=+$('#cpv').value||0,com=$('#mc').value.trim();
-  const libelle=nom+(marque?' '+marque:''),id=slug(libelle);
-  if(S.produits.find(p=>p.id===id))return toast('Ce produit existe d\u00e9j\u00e0','ko');
-  const d={nom,cat,marque,pa:lot,pv,stock:q,seuil:3,actif:true,favori:false,codeBarre:libelle,dateEntree:today(),maj:Date.now(),origine:'entree'};
+  const libelle=nom+(marque?' '+marque:''),id=idNouvelleFiche(libelle,cat);
+  const d={nom,cat,marque,pa:lot,pv,stock:q,seuil:3,actif:true,favori:false,codeBarre:codeBarreDefaut(libelle,cat),dateEntree:today(),maj:Date.now(),origine:'entree'};
   const op=operateurChoisi('mop');
   try{
     const b=db.batch();
@@ -2934,11 +2964,11 @@ async function creerAbsent(){
   const sm=$('#famq').value,marque=canonMarque(sm==='__new'?majuscule(($('#famn')||{}).value||''):sm);
   if(!cat)return toast('Cat\u00e9gorie obligatoire','ko');
   if(!nom)return toast('Nom obligatoire','ko');
-  const id=slug(nom+(marque?' '+marque:''));
-  const ex=S.produits.find(p=>p.id===id||(p.nom.toLowerCase()===nom.toLowerCase()&&(p.marque||'').toLowerCase()===marque.toLowerCase()));
-  if(ex)return toast('\u00ab '+nomComplet(ex)+' \u00bb existe d\u00e9j\u00e0 \u2014 cherche-le dans la liste','ko');
+  const libelle=nom+(marque?' '+marque:''),id=idNouvelleFiche(libelle,cat);
+  const ex=S.produits.find(p=>memeFiche(p,nom,marque,cat));
+  if(ex)return toast('\u00ab '+nomComplet(ex)+' \u00bb existe d\u00e9j\u00e0 en '+cat+' \u2014 cherche-le dans la liste','ko');
   const d={nom,cat,marque,famille:nom,type:'famille',pa:+$('#fapa').value||0,pv:+$('#fapv').value||0,
-    stock:0,seuil:3,actif:true,favori:false,codeBarre:nom+(marque?' '+marque:''),dateEntree:today(),maj:Date.now(),origine:'inventaire'};
+    stock:0,seuil:3,actif:true,favori:false,codeBarre:codeBarreDefaut(libelle,cat),dateEntree:today(),maj:Date.now(),origine:'inventaire'};
   const pk=!!($('#epk')&&$('#epk').checked);
   if(pk){
     const compo=lireCompo();
@@ -4173,7 +4203,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.20.0';
+const APP_VERSION='2.21.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
