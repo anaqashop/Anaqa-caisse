@@ -1,0 +1,37 @@
+# Met en ligne les règles Firestore automatiquement :
+#  - à chaque fusion sur main qui modifie firestore.rules,
+#  - ou à la main : onglet Actions > « Déployer les règles Firestore » > Run workflow.
+# Prérequis (une seule fois) : le secret FIREBASE_SERVICE_ACCOUNT (clé JSON d'un compte de service
+# avec le rôle « Firebase Rules Admin ») dans Settings > Secrets and variables > Actions.
+# Les Cloud Functions (dossier functions/) ne sont PAS déployées ici.
+name: Déployer les règles Firestore
+
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules]
+  workflow_dispatch:
+
+concurrency: deployer-regles
+
+jobs:
+  regles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier la présence de la clé
+        env:
+          CLE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$CLE" ]; then
+            echo "::error::Secret FIREBASE_SERVICE_ACCOUNT absent : voir l'en-tête de ce fichier."
+            exit 1
+          fi
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Déployer
+        run: npx --yes firebase-tools@16 deploy --only firestore:rules --project anaqa-shop-a72b2 --non-interactive
