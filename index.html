@@ -657,6 +657,10 @@ table.vt-grille th{font-size:12px;color:var(--gris);font-weight:600;text-align:c
 .imp-s select.manque{border-color:#d08a3a;background:#fff6ea}
 .imp-ph{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px}
 .imp-ph input{width:auto}
+.imp-cl{cursor:pointer;align-items:center}
+.imp-cl:hover{background:var(--or-pale)}
+.imp-v{text-align:right;flex:0 0 auto;font-size:14px}
+.imp-v small{display:block;font-size:11px;color:var(--gris)}
 .imp-bar{height:10px;border-radius:6px;background:var(--gris-clair);overflow:hidden}
 .imp-bar span{display:block;height:100%;background:var(--or)}
 @media(max-width:700px){.imp-r{flex-wrap:wrap}.imp-s{flex:1 1 100%}}
@@ -1829,7 +1833,8 @@ async function lancerImportShopify(){
     ${bilan.remplacees.length?`<p class="muted" style="margin-bottom:8px">Fiches remplac\u00e9es (d\u00e9sactiv\u00e9es) : ${esc(bilan.remplacees.join(', '))}</p>`:''}
     ${bilan.erreurs.length?`<p class="imp-a" style="margin-bottom:8px">\u00c0 refaire : ${esc(bilan.erreurs.join(' \u00b7 '))}</p>`:''}
     <p class="muted">Le stock vient de Shopify : v\u00e9rifie-le au fil de l\u2019eau avec l\u2019inventaire.</p>
-    <div class="modal-ft"><button class="btn" onclick="fermer();if(S.page==='stock')vueStock()">OK</button></div>`);
+    <div class="modal-ft"><button class="btn ghost" onclick="fermer();if(S.page==='stock')vueStock();if(S.page==='options')vueOptions()">OK</button>
+      <button class="btn" onclick="filtreImportes='';listeImportesShopify();if(S.page==='options')vueOptions()">Voir les produits import\u00e9s</button></div>`);
 }
 async function importerUnShopify(a,bilan){
   const now=Date.now(),b=db.batch();
@@ -1882,12 +1887,35 @@ async function importerUnShopify(a,bilan){
   const p=prodParId(pid);if(p)Object.assign(p,{galerie:keys,galerieCoul:gc});
   await suivre(pb.commit());
 }
+function importesShopify(){
+  return S.produits.filter(p=>p.shopify&&!p.modele&&p.actif!==false).sort((x,y)=>(y.shopify.importe||0)-(x.shopify.importe||0)||cleNom(x.nom).localeCompare(cleNom(y.nom)));
+}
+function quandImport(t){const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' \u00e0 '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function carteShopify(){
+  const l=importesShopify(),der=l.reduce((m,p)=>Math.max(m,+p.shopify.importe||0),0);
   return `<div class="card"><h3>Shopify</h3>
     <p class="muted" style="margin-bottom:10px">Cr\u00e9e dans la caisse les produits de la boutique en ligne, avec leurs tailles, couleurs, stock et photos. Tu vois la liste et tu choisis avant que quoi que ce soit soit enregistr\u00e9. Shopify n\u2019est pas modifi\u00e9.</p>
-    <button class="btn" onclick="ouvrirImportShopify()">Importer les produits de Shopify</button></div>`;
+    ${l.length?`<p style="margin-bottom:10px"><b>${l.length}</b> produit${l.length>1?'s':''} import\u00e9${l.length>1?'s':''} depuis Shopify${der?' \u00b7 dernier import le '+quandImport(der):''}</p>`:''}
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+      ${l.length?`<button class="btn ghost" onclick="listeImportesShopify()">Voir les produits import\u00e9s (${l.length})</button>`:''}
+      <button class="btn" onclick="ouvrirImportShopify()">${l.length?'Importer d\u2019autres produits':'Importer les produits de Shopify'}</button></div></div>`;
 }
-
+let filtreImportes='';
+function listeImportesShopify(){
+  const tous=importesShopify(),q=cleNom(filtreImportes);
+  const l=q?tous.filter(p=>cleNom(nomComplet(p)+' '+(p.cat||'')).includes(q)):tous;
+  const st=l.reduce((s,p)=>s+(+stockAff(p)||0),0);
+  modale(`<h2>Produits import\u00e9s depuis Shopify</h2>
+   <p class="muted" style="margin-bottom:10px">${tous.length} produit${tous.length>1?'s':''} \u00b7 stock total ${nb(tous.reduce((s,p)=>s+(+stockAff(p)||0),0))}. Touche un produit pour ouvrir sa fiche.</p>
+   <input type="search" id="fimp" placeholder="Chercher un produit ou une cat\u00e9gorie\u2026" value="${esc(filtreImportes)}" oninput="filtreImportes=this.value;listeImportesShopify();const f=$('#fimp');f.focus();f.setSelectionRange(f.value.length,f.value.length)" style="margin-bottom:10px;width:100%">
+   <div class="imp-l">${l.map(p=>{const k=estModele(p)?declsActives(p):[];
+     return `<div class="imp-r imp-cl" onclick="fermer();editerProduit('${p.id}')">
+       <div class="imp-n"><b>${esc(p.nom)}</b>${p.marque?` <span class="muted">\u00b7 ${esc(p.marque)}</span>`:''}${p.shopify.visible===false?' <span class="pill">brouillon</span>':''}
+         <div class="muted">${esc(p.cat||'Sans cat\u00e9gorie')}${k.length?' \u00b7 '+(p.decl.couleurs||[]).slice(0,8).map(c=>pastille(c.c)).join('')+' '+[(p.decl.tailles||[]).length?(p.decl.tailles.length+' taille'+(p.decl.tailles.length>1?'s':'')):'',(p.decl.couleurs||[]).length?(p.decl.couleurs.length+' couleur'+(p.decl.couleurs.length>1?'s':'')):'',k.length+' case'+(k.length>1?'s':'')].filter(Boolean).join(' \u00b7 '):''}</div></div>
+       <div class="imp-v"><b>${nb(stockAff(p))}</b><small>en stock</small></div><div class="imp-v"><b>${eur(p.pv)}</b></div></div>`}).join('')||'<p class="muted" style="padding:14px">Aucun produit.</p>'}</div>
+   ${q?`<p class="muted" style="margin-top:6px">${l.length} affich\u00e9${l.length>1?'s':''} \u00b7 stock ${nb(st)}</p>`:''}
+   <div class="modal-ft"><button class="btn" onclick="fermer()">Fermer</button></div>`,'fiche-l');
+}
 let grillesOuvertes=false;
 function carteGrilles(){
   const g=grillesTailles();
