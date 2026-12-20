@@ -1802,10 +1802,25 @@ async function epingler(id){
   catch(e){return toast('Refus\u00e9 : '+(e.code||e.message),'ko')}
   viderRecherche();
 }
+/* Vente au-del\u00e0 du stock : on pr\u00e9vient, une fois par article et par panier, puis on laisse vendre (le stock peut \u00eatre faux) */
+const stockAccepte=new Set();
+function okStock(p,qte,suite){
+  if(!p||estPack(p)||estModele(p))return true;
+  if(!S.panier.length)stockAccepte.clear();
+  const st=+p.stock||0;
+  if(qte<=st||stockAccepte.has(p.id))return true;
+  modale(`<h2>${st>0?'Il n\u2019en reste que '+nb(st)+' en stock':'Plus en stock'}</h2>
+   <p style="margin-bottom:6px"><b>${esc(nomComplet(p))}</b></p>
+   <p class="muted" style="margin-bottom:12px">Le stock indique ${nb(st)}${st>0?' : le panier en contient d\u00e9j\u00e0 '+nb(qte-1)+'.':'.'} Si l\u2019article est bien l\u00e0, le stock est faux : tu peux vendre quand m\u00eame (le stock passera en n\u00e9gatif, \u00e0 corriger par un inventaire).</p>
+   <div class="modal-ft"><button class="btn ghost" onclick="fermer()" autofocus>Annuler</button>
+    <button class="btn" onclick="stockAccepte.add('${p.id}');fermer();${suite}">Vendre quand m\u00eame</button></div>`);
+  return false;
+}
 function ajouter(id){
   const p=prodParId(id);if(!p)return;
   if(estModele(p))return choisirDeclinaison(p.id);
   const l=S.panier.find(x=>x.ref===p.id);
+  if(!okStock(p,(l?l.qte:0)+1,`ajouter('${p.id}')`))return;
   if(l)l.qte++;else S.panier.push(Object.assign({ref:p.id,nom:nomComplet(p)+(aJumeau(p)&&p.cat?' ('+p.cat+')':''),marque:p.marque||'',pa:+p.pa||0,pv:+p.pv||0,qte:1,remise:0},
     estPack(p)?{pack:p.pack.map(c=>({ref:c.ref,qte:+c.qte||1,nom:c.nom||''}))}:{}));
   if(navigator.vibrate)navigator.vibrate(12);
@@ -1921,6 +1936,7 @@ function retirerLigne(i){
 function majQte(i,d){
   const l=S.panier[i];if(!l)return;
   if(l.qte+d<=0){retirerLigne(i);return}
+  if(d>0&&!l.pack&&!okStock(prodParId(l.ref),l.qte+d,`majQte(${i},${d})`))return;
   l.qte+=d;dessinerPanier();
 }
 function viderPanier(){
