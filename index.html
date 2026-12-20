@@ -1301,7 +1301,7 @@ function choisirDeclinaison(id,ic){
       return `<button type="button" class="${i===ic?'on':''}" onclick="choisirDeclinaison('${id}',${i})">${c?pastille(k&&k.c):''}${esc(c||'Sans couleur')} <small class="muted" style="font-weight:400">${nb(n)}</small></button>`}).join('')}</div>`:''}
    <div class="vt-lbl">${sel.some(x=>x.taille)?'Taille':'Ajouter au panier'}</div>
    <div class="vt-tail">${sel.map(x=>{const n=+x.stock||0;
-     return `<button type="button" class="${n<=0?'vide':''}" onclick="fermer();ajouter('${x.id}')"><b>${esc(x.taille||x.couleur||'\u2014')}</b>
+     return `<button type="button" class="${n<=0?'vide':''}" ${n<=0?'disabled':''} onclick="fermer();ajouter('${x.id}')"><b>${esc(x.taille||x.couleur||'\u2014')}</b>
        <small>${n<=0?'rupture':nb(n)+' en stock'}${Math.abs((+x.pv||0)-(+p.pv||0))>0.001?' \u00b7 '+eur(x.pv):''}</small></button>`}).join('')}</div>
    <p class="muted" style="font-size:12px;margin-top:8px">Touche une taille pour l\u2019ajouter au panier. Scanner l\u2019\u00e9tiquette ajoute directement la bonne taille et la bonne couleur.</p>
    <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button></div>`);
@@ -1802,25 +1802,31 @@ async function epingler(id){
   catch(e){return toast('Refus\u00e9 : '+(e.code||e.message),'ko')}
   viderRecherche();
 }
-/* Vente au-del\u00e0 du stock : on pr\u00e9vient, une fois par article et par panier, puis on laisse vendre (le stock peut \u00eatre faux) */
-const stockAccepte=new Set();
-function okStock(p,qte,suite){
-  if(!p||estPack(p)||estModele(p))return true;
-  if(!S.panier.length)stockAccepte.clear();
-  const st=+p.stock||0;
-  if(qte<=st||stockAccepte.has(p.id))return true;
-  modale(`<h2>${st>0?'Il n\u2019en reste que '+nb(st)+' en stock':'Plus en stock'}</h2>
-   <p style="margin-bottom:6px"><b>${esc(nomComplet(p))}</b></p>
-   <p class="muted" style="margin-bottom:12px">Le stock indique ${nb(st)}${st>0?' : le panier en contient d\u00e9j\u00e0 '+nb(qte-1)+'.':'.'} Si l\u2019article est bien l\u00e0, le stock est faux : tu peux vendre quand m\u00eame (le stock passera en n\u00e9gatif, \u00e0 corriger par un inventaire).</p>
-   <div class="modal-ft"><button class="btn ghost" onclick="fermer()" autofocus>Annuler</button>
-    <button class="btn" onclick="stockAccepte.add('${p.id}');fermer();${suite}">Vendre quand m\u00eame</button></div>`);
-  return false;
+/* Vente au-del\u00e0 du stock : refus\u00e9e (d\u00e9cision du 20/12/2026). Pour vendre plus, entr\u00e9e en stock ou inventaire d'abord. */
+function dispoVente(p){return estPack(p)?stockPack(p):Math.max(0,+p.stock||0)}
+function msgStock(lst){
+  modale(`<h2>Stock insuffisant</h2>
+   ${lst.map(([p,q])=>{const d=dispoVente(p);return `<p style="margin-bottom:6px"><b>${esc(nomComplet(p))}</b> : ${d>0?'il n\u2019en reste que '+nb(d)+' en stock'+(q?' (d\u00e9j\u00e0 '+nb(q)+' dans le panier)':''):'plus en stock'}.</p>`}).join('')}
+   <p class="muted" style="margin:10px 0 12px">On ne peut pas vendre plus que le stock. Si l\u2019article est bien en boutique, le stock est faux : fais d\u2019abord une entr\u00e9e en stock ou corrige-le par l\u2019inventaire (Stock).</p>
+   <div class="modal-ft"><button class="btn" onclick="fermer()" autofocus>OK</button></div>`);
+}
+function okStock(p,qte){
+  if(!p||estModele(p))return true;
+  if(qte<=dispoVente(p))return true;
+  msgStock([[p,qte-1]]);return false;
+}
+/* au moment d'encaisser : le stock a pu bouger (vente sur un autre appareil, sur le site) */
+function controleStockPanier(){
+  const tot={};S.panier.forEach(l=>{if(l.ref&&(+l.qte||0)>0)tot[l.ref]=(tot[l.ref]||0)+(+l.qte||0)});
+  const ko=Object.keys(tot).map(r=>[prodParId(r),tot[r]]).filter(([p,q])=>p&&!estModele(p)&&q>dispoVente(p));
+  if(ko.length){msgStock(ko.map(([p,q])=>[p,q]));return false}
+  return true;
 }
 function ajouter(id){
   const p=prodParId(id);if(!p)return;
   if(estModele(p))return choisirDeclinaison(p.id);
   const l=S.panier.find(x=>x.ref===p.id);
-  if(!okStock(p,(l?l.qte:0)+1,`ajouter('${p.id}')`))return;
+  if(!okStock(p,(l?l.qte:0)+1))return;
   if(l)l.qte++;else S.panier.push(Object.assign({ref:p.id,nom:nomComplet(p)+(aJumeau(p)&&p.cat?' ('+p.cat+')':''),marque:p.marque||'',pa:+p.pa||0,pv:+p.pv||0,qte:1,remise:0},
     estPack(p)?{pack:p.pack.map(c=>({ref:c.ref,qte:+c.qte||1,nom:c.nom||''}))}:{}));
   if(navigator.vibrate)navigator.vibrate(12);
@@ -1936,7 +1942,7 @@ function retirerLigne(i){
 function majQte(i,d){
   const l=S.panier[i];if(!l)return;
   if(l.qte+d<=0){retirerLigne(i);return}
-  if(d>0&&!l.pack&&!okStock(prodParId(l.ref),l.qte+d,`majQte(${i},${d})`))return;
+  if(d>0&&!okStock(prodParId(l.ref),l.qte+d))return;
   l.qte+=d;dessinerPanier();
 }
 function viderPanier(){
@@ -2042,6 +2048,7 @@ function majTitreEnc(){
 function ouvrirEncaissement(){
   const t=totaux(),d=aRegler();
   if(d<=0.004)return;
+  if(!controleStockPanier())return;
   pourb=0;pourbMode='CB';
   modale(`<h2 id="titreEnc"></h2>
    ${aDesCredits()?`<p class="muted" style="margin-bottom:10px">Articles ${eur(t.net)} − crédits ${eur(creditsTotal())}</p>`:''}
@@ -2158,6 +2165,7 @@ async function validerVente(){
 }
 /* Solde n\u00e9gatif ou nul : boutons directs dans la barre du panier */
 function solderCredit(mode){
+  if(!controleStockPanier())return;
   if(!S.panier.length)return toast('Ajoute au moins un article','ko');
   const p=planCredits();
   if(mode==='ESP'&&!confirm('Rendre '+eur(p.exE).replace(/\u00a0/g,' ')+' en esp\u00e8ces au client ?'))return;
