@@ -662,7 +662,7 @@ table.vt-grille input.px{font-size:13px;font-weight:600;padding:5px 2px;color:va
 .vt-gal .add{width:86px;height:108px;border-radius:10px;border:1.5px dashed var(--or);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--or-fonce);font-weight:600;font-size:12.5px;text-align:center;background:#fff;cursor:pointer;position:relative;overflow:hidden}
 .vt-gal .add input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .vt-pc{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
-.vt-pc button{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--gris-clair);border-radius:12px;padding:4px 10px 4px 4px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.vt-pc button{min-height:0;display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--gris-clair);border-radius:12px;padding:4px 10px 4px 4px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .vt-pc button.on{border-color:var(--or);background:var(--or-pale)}
 .vt-pc img,.vt-pc .vide{width:30px;height:38px;object-fit:cover;border-radius:6px;background:var(--or-pale);display:inline-block}
 .vt-choixph{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px;padding:8px;border-radius:10px;background:#fff;border:1px dashed var(--or-clair)}
@@ -1348,10 +1348,12 @@ function htmlDeclZone(){
      <button type="button" class="vt-chip plus" onclick="declEdit.ajoutC=!declEdit.ajoutC;majDecl('vtnc')">+ Nouvelle couleur</button></div>
    ${e.ajoutC?`<div class="vt-ajout"><input type="text" id="vtnc" placeholder="Nom de la couleur" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();declAjoutCouleur()}">
      <input type="color" id="vtcc" value="#8a8a8a" title="Teinte affich\u00e9e"><button type="button" class="btn sm" onclick="declAjoutCouleur()">Ajouter</button></div>`:''}
-   ${e.couleurs.length&&gal.length?`<div class="vt-lbl">Photo de chaque couleur <span style="font-weight:400">(touche une couleur puis une photo)</span></div>
+   ${e.couleurs.length&&gal.length?`<div class="vt-lbl">Photo de chaque couleur <span style="font-weight:400">(touche une couleur, puis choisis sa photo ou ajoute-en une)</span></div>
    <div class="vt-pc">${e.couleurs.map((c,i)=>{const k=c.photo&&gal.includes(c.photo)?c.photo:'';
      return `<button type="button" class="${e.photoC===i?'on':''}" onclick="declEdit.photoC=declEdit.photoC===${i}?null:${i};majDecl()">${k?`<img data-ph="${esc(k)}" alt="">`:'<span class="vide"></span>'}${esc(c.n)}</button>`}).join('')}</div>
    ${e.photoC!=null&&e.couleurs[e.photoC]?`<div class="vt-choixph">${gal.map(k=>`<img data-ph="${esc(k)}" class="${e.couleurs[e.photoC].photo===k?'on':''}" onclick="declPhotoCouleur('${esc(k)}')" alt="">`).join('')}
+     ${gal.length<8?`<label class="btn ghost sm" style="position:relative;overflow:hidden;align-self:center">+ Nouvelle photo ${esc(e.couleurs[e.photoC].n)}
+       <input type="file" accept="image/*" style="position:absolute;inset:0;opacity:0" onchange="galAjouter(this,${e.photoC})"></label>`:''}
      <button type="button" onclick="declPhotoCouleur('')">Aucune</button></div>`:''}`
    :e.couleurs.length?`<div class="vt-lbl">Photo de chaque couleur</div>
    <p class="muted" style="font-size:12.5px;margin:2px 0 10px">Ajoute d\u2019abord les photos tout en haut de la fiche (\u00ab + Ajouter des photos \u00bb) : chaque couleur pourra ensuite recevoir la sienne ici.</p>`:''}
@@ -1513,8 +1515,9 @@ function zoomPhoto(i){
   const z=document.createElement('div');z.className='photo-zoom';z.onclick=()=>z.remove();
   z.innerHTML=`<img src="${i.src}" alt="">`;document.body.appendChild(z);
 }
-async function galAjouter(inp){
+async function galAjouter(inp,pourCouleur){
   const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;
+  const n0=galEdit.keys.length;
   for(const f of fs.slice(0,Math.max(0,8-galEdit.keys.length))){
     const url=URL.createObjectURL(f);
     try{
@@ -1526,6 +1529,8 @@ async function galAjouter(inp){
     }catch(e){toast('Image illisible \u2014 essaie en JPEG ou PNG','ko')}
     finally{URL.revokeObjectURL(url)}
   }
+  const c=pourCouleur!=null&&declEdit&&declEdit.couleurs[pourCouleur];
+  if(c&&galEdit.keys.length>n0){c.photo=galEdit.keys[n0];declEdit.photoC=null}
   majGal();
 }
 function galRetirer(i){
