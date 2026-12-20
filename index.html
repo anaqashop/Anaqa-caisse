@@ -612,6 +612,64 @@ tr.neg td{background:#FDECEA}
 .tabs.petits button{padding:6px 14px;font-size:13px}
 .pill.pb{background:var(--or-pale);color:var(--or-fonce);margin-left:4px}
 .kpis.k3{grid-template-columns:repeat(3,1fr)}@media(max-width:600px){.kpis.k3{grid-template-columns:1fr}}
+/* ---- Tailles / couleurs ---- */
+.pill.decl{background:#EEF1F6;color:#3B4A63;font-weight:600}
+.vt-sw{width:16px;height:16px;border-radius:50%;display:inline-block;border:1.5px solid rgba(0,0,0,.15);vertical-align:-3px;flex:none}
+.vt-sw.pt{width:11px;height:11px;margin-right:2px;vertical-align:-1px}
+.vt-coul{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.vt-coul button{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:2px solid var(--gris-clair);background:#fff;font-weight:600;min-height:46px;cursor:pointer;font:inherit;font-weight:600}
+.vt-coul button.on{border-color:var(--or);background:var(--or-pale)}
+.vt-tail{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:4px 0 6px}
+.vt-tail button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:2px solid var(--gris-clair);background:#fff;min-height:64px;cursor:pointer;font:inherit}
+.vt-tail button:active{border-color:var(--or);background:var(--or-pale)}
+.vt-tail button b{font-size:18px}.vt-tail button small{font-size:11.5px;color:var(--gris)}
+.vt-tail button.vide{opacity:.45}
+.vt-lbl{font-size:12.5px;color:var(--gris);font-weight:600;letter-spacing:.02em}
+.vt-tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:-6px 0 14px}
+.vt-tete .px{font-size:22px;font-weight:700;color:var(--or-fonce)}
+.vt-info{display:block;font-size:11.5px;color:var(--gris);margin-top:2px}
+.vt-zone{border:1.5px solid var(--or-pale);background:#FCF8F1;border-radius:14px;padding:12px 12px 10px;margin:4px 0 14px}
+.vt-zone h3{font-size:14.5px;margin:0 0 8px;color:var(--or-fonce)}
+.vt-chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px;align-items:center}
+.vt-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#fff;border:1.5px solid var(--gris-clair);font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;color:inherit;min-height:32px}
+.vt-chip.on{background:var(--or-pale);border-color:var(--or)}
+.vt-chip.off{opacity:.5}
+.vt-chip.plus{color:var(--or-fonce);border-style:dashed}
+.vt-ajout{display:flex;gap:6px;align-items:center;margin:-4px 0 10px;flex-wrap:wrap}
+.vt-ajout input[type=text]{flex:1;min-width:120px;padding:8px 10px}
+.vt-ajout input[type=color]{width:44px;height:38px;padding:2px;border-radius:8px}
+.vt-gwrap{overflow-x:auto;margin:2px -4px 0}
+table.vt-grille{width:100%;border-collapse:separate;border-spacing:4px;font-size:14px}
+table.vt-grille th{font-size:12px;color:var(--gris);font-weight:600;text-align:center;text-transform:none;letter-spacing:0;border:none;padding:2px}
+.modal.fiche-l{max-width:720px}
+table.vt-grille th.c{text-align:left;white-space:nowrap}
+table.vt-grille td{background:#fff;border:1.5px solid var(--gris-clair);border-radius:9px;text-align:center;padding:6px 2px;font-weight:700;min-width:46px}
+table.vt-grille td.zero{color:var(--rouge);font-weight:600}
+table.vt-grille td small{display:block;font-size:10.5px;color:var(--or-fonce);font-weight:600}
+table.vt-grille td small.m{color:var(--gris);font-weight:500}
+table.vt-grille td.tot{background:transparent;border:none;color:var(--gris);font-weight:600}
+table.vt-grille td.in{padding:2px}
+table.vt-grille input{width:100%;min-width:44px;text-align:center;padding:8px 2px;font-weight:700;font-size:16px}
+table.vt-grille input.px{font-size:13px;font-weight:600;padding:5px 2px;color:var(--or-fonce)}
+.vt-ph{display:flex;gap:16px;align-items:flex-start;margin-bottom:6px}
+.vt-ph img{width:130px;height:165px;object-fit:cover;border-radius:12px;flex:none}
+.vt-gal{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.vt-gal figure{margin:0;width:86px;position:relative}
+.vt-gal img{width:86px;height:108px;object-fit:cover;border-radius:10px;border:1.5px solid var(--gris-clair);display:block;background:var(--or-pale);cursor:zoom-in}
+.vt-gal .pp{position:absolute;top:5px;left:5px;background:var(--or);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
+.vt-gal .act{display:flex;justify-content:space-between;margin-top:3px}
+.vt-gal .act button{border:none;background:none;font-size:12px;color:var(--or-fonce);font-weight:600;padding:2px 4px;cursor:pointer}
+.vt-gal .add{width:86px;height:108px;border-radius:10px;border:1.5px dashed var(--or);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--or-fonce);font-weight:600;font-size:12.5px;text-align:center;background:#fff;cursor:pointer;position:relative;overflow:hidden}
+.vt-gal .add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.vt-pc{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.vt-pc button{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--gris-clair);border-radius:12px;padding:4px 10px 4px 4px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.vt-pc button.on{border-color:var(--or);background:var(--or-pale)}
+.vt-pc img,.vt-pc .vide{width:30px;height:38px;object-fit:cover;border-radius:6px;background:var(--or-pale);display:inline-block}
+.vt-choixph{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px;padding:8px;border-radius:10px;background:#fff;border:1px dashed var(--or-clair)}
+.vt-choixph img{width:44px;height:56px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+.vt-choixph img.on{border-color:var(--or)}
+.vt-choixph button{font:inherit;font-size:12px;border:1px solid var(--gris-clair);background:#fff;border-radius:8px;padding:0 8px;cursor:pointer}
+@media (max-width:620px){.vt-ph img{width:96px;height:122px}}
 </style>
 </head>
 <body>
@@ -1087,14 +1145,18 @@ function canonMarque(v){
 }
 /* ============ PACKS : produit compos\u00e9 d'autres produits, sans stock propre ============ */
 function estPack(p){return !!(p&&Array.isArray(p.pack)&&p.pack.length)}
-function prodParId(id){return S.produits.find(x=>x.id===id)}
+let idxProd={l:null,n:-1,m:null};
+function prodParId(id){
+  if(idxProd.l!==S.produits||idxProd.n!==S.produits.length){const m=new Map();S.produits.forEach(p=>m.set(p.id,p));idxProd={l:S.produits,n:S.produits.length,m}}
+  return idxProd.m.get(id);
+}
 /* stock disponible d'un pack = nombre de packs r\u00e9alisables avec le stock des composants */
 function stockPack(p){
   let m=Infinity;
   p.pack.forEach(c=>{const x=prodParId(c.ref),q=Math.max(1,+c.qte||1);m=Math.min(m,x?Math.floor((+x.stock||0)/q):0)});
   return m===Infinity?0:m;
 }
-function stockAff(p){return estPack(p)?stockPack(p):(+p.stock||0)}
+function stockAff(p){return estPack(p)?stockPack(p):estModele(p)?stockModele(p):(+p.stock||0)}
 function libPack(p){return p.pack.map(c=>{const x=prodParId(c.ref);return (+c.qte||1)+' \u00d7 '+(x?nomComplet(x):'produit supprim\u00e9')}).join(' + ')}
 function paCompo(compo){return +compo.reduce((s,c)=>{const x=prodParId(c.ref);return s+(x?(+c.qte||1)*(+x.pa||0):0)},0).toFixed(2)}
 /* composants modifi\u00e9s dans le stock pour une ligne vendue ou retourn\u00e9e */
@@ -1130,12 +1192,12 @@ function chercherCompo(i,v){
   const q=normer(v).trim();
   if(q.length<2){z.innerHTML='';return}
   const mots=q.split(/\s+/);
-  const l=S.produits.filter(p=>p.actif!==false&&!estPack(p)&&p.id!==ficheEnCours
-      &&mots.every(m=>normer(p.nom+' '+(p.marque||'')+' '+(p.cat||'')).includes(m)))
-    .sort((a,b)=>(normer(b.nom).startsWith(mots[0])-normer(a.nom).startsWith(mots[0]))||nomComplet(a).localeCompare(nomComplet(b),'fr'))
+  const l=S.produits.filter(p=>p.actif!==false&&!estPack(p)&&!estModele(p)&&p.id!==ficheEnCours
+      &&mots.every(m=>normer(p.nom+' '+(p.marque||'')+' '+(p.cat||'')+' '+libDecl(p)).includes(m)))
+    .sort((a,b)=>(normer(b.nom).startsWith(mots[0])-normer(a.nom).startsWith(mots[0]))||triProd(a,b))
     .slice(0,8);
   z.innerHTML=l.length?l.map(p=>`<button type="button" class="compo-opt" onclick="choisirCompo(${i},'${p.id}')">
-      <b>${esc(p.nom)}</b>${p.marque?` <span class="mq-l">${esc(p.marque)}</span>`:''}<small>${esc(p.cat||'')} · stock ${nb(p.stock||0)}</small></button>`).join('')
+      <b>${esc(p.nom)}</b>${p.marque?` <span class="mq-l">${esc(p.marque)}</span>`:''}${htmlDecl(p)}<small>${esc(p.cat||'')} · stock ${nb(p.stock||0)}</small></button>`).join('')
     :'<div class="compo-vide">Aucun produit trouvé</div>';
 }
 function choisirCompo(i,id){compoEdit[i].ref=id;dessinerCompo()}
@@ -1159,7 +1221,406 @@ function basculerPack(on,paId,masquer){
   compoPaId=paId;
   if(on){if(!compoEdit.length)compoEdit=[{ref:'',qte:1}];dessinerCompo()}
 }
-function nomComplet(p){return p?(p.nom+(p.marque?' \u00b7 '+p.marque:'')):''}
+function nomComplet(p){
+  if(!p)return '';
+  if(p.modele){const m=prodParId(p.modele)||p,d=libDecl(p);return m.nom+(m.marque?' \u00b7 '+m.marque:'')+(d?' \u2014 '+d:'')}
+  return p.nom+(p.marque?' \u00b7 '+p.marque:'');
+}
+/* ============ TAILLES / COULEURS ============
+   Un mod\u00e8le = fiche m\u00e8re (decl = {grille, tailles, couleurs[{n,c,photo}]}), sans stock \u00e0 lui.
+   Chaque case taille \u00d7 couleur = sa propre fiche (modele = id du mod\u00e8le, taille, couleur, stock, prix, code-barres) :
+   ventes, retours, entr\u00e9es, inventaire et \u00e9tiquettes travaillent sur ces fiches comme sur un produit simple. */
+const GRILLES_DEFAUT=[{n:'T.U.',t:['T.U.']},{n:'XS \u00e0 5XL',t:['XS','S','M','L','XL','2XL','3XL','4XL','5XL']},{n:'1 \u00e0 6',t:['1','2','3','4','5','6']}];
+const COULEURS_BASE=[{n:'Noir',c:'#1f1f1f'},{n:'Blanc',c:'#f4f1ea'},{n:'Beige',c:'#d9c4a1'},{n:'Gris',c:'#8a8a8a'},{n:'Bleu marine',c:'#22314f'},
+  {n:'Bordeaux',c:'#6d1f2b'},{n:'Kaki',c:'#6b6a45'},{n:'Marron',c:'#6b4a33'},{n:'Rose',c:'#e3a6b4'},{n:'Vert',c:'#3f6b4a'}];
+function grillesTailles(){const g=(S.params||{}).grilles;return Array.isArray(g)&&g.length?g:GRILLES_DEFAUT}
+/* couleurs d\u00e9j\u00e0 utilis\u00e9es par la boutique d'abord, puis les couleurs de base */
+function paletteCouleurs(extra){
+  const l=[],vu=new Set(),aj=c=>{const k=cleNom(c.n);if(c.n&&!vu.has(k)){vu.add(k);l.push({n:c.n,c:c.c||'#cccccc'})}};
+  S.produits.forEach(p=>{if(p.decl&&p.actif!==false)(p.decl.couleurs||[]).forEach(aj)});
+  (extra||[]).forEach(aj);COULEURS_BASE.forEach(aj);
+  return l;
+}
+function estDecl(p){return !!(p&&p.modele)}
+function estModele(p){return !!(p&&p.decl)}
+let idxDecl={l:null,n:-1,m:{}};
+function declsDe(id){
+  if(idxDecl.l!==S.produits||idxDecl.n!==S.produits.length){
+    const m={};S.produits.forEach(p=>{if(p.modele)(m[p.modele]=m[p.modele]||[]).push(p)});
+    idxDecl={l:S.produits,n:S.produits.length,m};
+  }
+  return idxDecl.m[id]||[];
+}
+function ordreDecl(p){
+  const m=p&&p.modele&&prodParId(p.modele),d=(m&&m.decl)||{};
+  const ic=(d.couleurs||[]).findIndex(c=>c.n===p.couleur),it=(d.tailles||[]).indexOf(p.taille);
+  return (ic<0?99:ic)*1000+(it<0?999:it);
+}
+function triProd(a,b){return a.nom.localeCompare(b.nom,'fr')||(a.marque||'').localeCompare(b.marque||'','fr')||(estDecl(a)&&estDecl(b)?ordreDecl(a)-ordreDecl(b):0)}
+function declsActives(p){return declsDe(p.id).filter(x=>x.actif!==false).sort((a,b)=>ordreDecl(a)-ordreDecl(b))}
+function stockModele(p){return declsActives(p).reduce((s,x)=>s+(+x.stock||0),0)}
+function libDecl(p){return [p.taille,p.couleur].filter(Boolean).join(' / ')}
+function htmlDecl(p){return estDecl(p)&&libDecl(p)?` <span class="pill decl">${esc(libDecl(p))}</span>`:''}
+function couleurDe(m,n){return ((m&&m.decl&&m.decl.couleurs)||[]).find(c=>c.n===n)}
+function pastille(c,cls){return `<span class="vt-sw ${cls||''}" style="background:${esc(c||'#cccccc')}"></span>`}
+const cleCase=(t,c)=>(t||'')+'|'+(c||'');
+/* r\u00e9sum\u00e9 du stock d'un mod\u00e8le : \u00ab Noir : S 2 \u00b7 M 1 \u2014 Beige : M 3 \u00bb */
+function resumeDecl(p){
+  const l=declsActives(p),cs=((p.decl||{}).couleurs||[]).length?p.decl.couleurs:[{n:''}];
+  return cs.map(c=>{const x=l.filter(e=>(e.couleur||'')===c.n&&(+e.stock||0)!==0);
+    return x.length?(c.n?c.n+' : ':'')+x.map(e=>(e.taille?e.taille+' ':'')+nb(e.stock)).join(' \u00b7 '):''}).filter(Boolean).join(' \u2014 ')||'aucun stock';
+}
+function infoTuileDecl(p){
+  const d=p.decl||{},cs=d.couleurs||[],ts=d.tailles||[];
+  return cs.slice(0,8).map(c=>pastille(c.c,'pt')).join('')+' '+esc(ts.length>1?ts[0]+' \u00e0 '+ts[ts.length-1]:(ts[0]||(cs.length+' couleur'+(cs.length>1?'s':''))));
+}
+function galerieDe(p){return p&&Array.isArray(p.galerie)&&p.galerie.length?p.galerie.slice():(p&&p.id&&S.vignettes[p.id]?[p.id]:[])}
+async function chargerPhotoCle(k){
+  if(!photosCache[k]){const d=await col('photos').doc(k).get();if(d.exists&&d.data().img)photosCache[k]=d.data().img}
+  return photosCache[k]||null;
+}
+/* ---- Vente : choix de la couleur puis de la taille ---- */
+function choisirDeclinaison(id,ic){
+  const p=prodParId(id);if(!p)return;
+  const l=declsActives(p);
+  if(!l.length)return toast('Aucune taille ni couleur active : ouvre la fiche du produit','ko');
+  if(l.length===1)return ajouter(l[0].id);
+  const cs=[...new Set(l.map(x=>x.couleur||''))];
+  if(ic===undefined||!cs[ic]&&cs[ic]!==''){const k=cs.findIndex(c=>l.some(x=>(x.couleur||'')===c&&(+x.stock||0)>0));ic=k<0?0:k}
+  const coul=cs[ic],sel=l.filter(x=>(x.couleur||'')===coul),cd=couleurDe(p,coul);
+  const gal=galerieDe(p),photo=(cd&&cd.photo&&gal.includes(cd.photo)?cd.photo:'')||gal[0]||'';
+  modale(`<div class="vt-ph">${photo?`<img id="vtph" alt="" ${photosCache[photo]?`src="${photosCache[photo]}"`:'class="hidden"'}>`:''}
+     <div style="flex:1;min-width:0"><h2>${esc(nomComplet(p))}</h2>
+     <div class="vt-tete"><span class="muted">${cs.length>1?'Choisis la couleur puis la taille':'Choisis la taille'}</span><span class="px">${eur(p.pv)}</span></div></div></div>
+   ${cs.length>1?`<div class="vt-lbl">Couleur</div><div class="vt-coul">${cs.map((c,i)=>{const n=l.filter(x=>(x.couleur||'')===c).reduce((a,x)=>a+(+x.stock||0),0),k=couleurDe(p,c);
+      return `<button type="button" class="${i===ic?'on':''}" onclick="choisirDeclinaison('${id}',${i})">${c?pastille(k&&k.c):''}${esc(c||'Sans couleur')} <small class="muted" style="font-weight:400">${nb(n)}</small></button>`}).join('')}</div>`:''}
+   <div class="vt-lbl">${sel.some(x=>x.taille)?'Taille':'Ajouter au panier'}</div>
+   <div class="vt-tail">${sel.map(x=>{const n=+x.stock||0;
+     return `<button type="button" class="${n<=0?'vide':''}" onclick="fermer();ajouter('${x.id}')"><b>${esc(x.taille||x.couleur||'\u2014')}</b>
+       <small>${n<=0?'rupture':nb(n)+' en stock'}${Math.abs((+x.pv||0)-(+p.pv||0))>0.001?' \u00b7 '+eur(x.pv):''}</small></button>`}).join('')}</div>
+   <p class="muted" style="font-size:12px;margin-top:8px">Touche une taille pour l\u2019ajouter au panier. Scanner l\u2019\u00e9tiquette ajoute directement la bonne taille et la bonne couleur.</p>
+   <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button></div>`);
+  if(photo&&!photosCache[photo])chargerPhotoCle(photo).then(src=>{const i=$('#vtph');if(i&&src){i.src=src;i.classList.remove('hidden')}}).catch(()=>{});
+}
+
+/* ---- Fiche produit : zone tailles / couleurs ---- */
+let declEdit=null;
+function initDeclEdit(p){
+  if(estModele(p)){
+    const d=p.decl,prix={};
+    declsDe(p.id).forEach(x=>{if(x.actif!==false&&x.pvPerso)prix[cleCase(x.taille,x.couleur)]=+x.pv||0});
+    const g=grillesTailles().find(g=>g.n===d.grille);
+    return {on:true,modele:true,grille:d.grille||'',tailles:[...(d.tailles||[])],extraT:(d.tailles||[]).filter(t=>!g||!g.t.includes(t)),
+      couleurs:(d.couleurs||[]).map(c=>Object.assign({},c)),perso:[],prix,prixOuvert:false,photoC:null};
+  }
+  const gs=grillesTailles(),g=gs.find(x=>x.t.length>1)||gs[0];
+  return {on:false,modele:false,grille:g.n,tailles:[...g.t],extraT:[],couleurs:[],perso:[],prix:{},prixOuvert:false,photoC:null};
+}
+function toutesTailles(){
+  const e=declEdit,g=grillesTailles().find(x=>x.n===e.grille),b=g?g.t:[];
+  return [...b,...e.extraT.filter(t=>!b.includes(t))];
+}
+function htmlDeclZone(){
+  const e=declEdit,admin=S.role==='admin',toutes=toutesTailles(),pal=paletteCouleurs(e.couleurs.concat(e.perso));
+  const ts=e.tailles.length?e.tailles:[''],cs=e.couleurs.length?e.couleurs:[{n:''}];
+  const kids=ficheEnCours?declsDe(ficheEnCours):[];
+  const enfant=(t,c)=>kids.find(x=>(x.taille||'')===t&&(x.couleur||'')===c);
+  const pv=+(($('#epv')||{}).value)||0,nbc=(e.tailles.length||1)*(e.couleurs.length||1);
+  const gal=galEdit?galEdit.keys:[];
+  const grille=`<div class="vt-gwrap"><table class="vt-grille"><tr><th></th>${ts.map(t=>`<th>${esc(t)}</th>`).join('')}${ts.length>1?'<th>Total</th>':''}</tr>
+    ${cs.map(c=>{let tot=0;return `<tr><th class="c">${c.n?pastille(c.c)+' '+esc(c.n):''}</th>${ts.map(t=>{
+      const x=enfant(t,c.n),k=cleCase(t,c.n),s=x&&x.actif!==false?+x.stock||0:0,px=e.prix[k];tot+=s;
+      return e.prixOuvert&&admin?`<td class="in"><input type="number" class="px" step="0.5" min="0" data-k="${esc(k)}" value="${px!==undefined?px:''}" placeholder="${pv||'prix'}" oninput="declPrix(this)"><small class="m">stock ${nb(s)}</small></td>`
+        :`<td class="${x&&s<=0?'zero':''}">${x?nb(s):'<span class="muted" style="font-weight:400">\u2014</span>'}${px!==undefined?`<small>${eur(px)}</small>`:''}</td>`}).join('')}${ts.length>1?`<td class="tot">${nb(tot)}</td>`:''}</tr>`}).join('')}</table></div>`;
+  if(!admin)return `<div class="vt-zone" id="wdecl"><h3>Tailles et couleurs</h3>${grille}</div>`;
+  return `<div class="vt-zone" id="wdecl"><h3>Tailles et couleurs</h3>
+   <div class="vt-lbl">1. Grille de tailles</div>
+   <div class="vt-coul" style="margin-bottom:10px">${grillesTailles().map((g,i)=>`<button type="button" class="${e.grille===g.n?'on':''}" onclick="declGrille(${i})">${esc(g.n)}</button>`).join('')}
+     <button type="button" class="${e.grille===''?'on':''}" onclick="declGrille(-1)">Sans taille</button></div>
+   <div class="vt-lbl">2. Tailles vendues <span style="font-weight:400">(touche pour cocher ou d\u00e9cocher)</span></div>
+   <div class="vt-chips">${toutes.map((t,i)=>{const on=e.tailles.includes(t);return `<button type="button" class="vt-chip ${on?'on':'off'}" onclick="declTaille(${i})">${on?'\u2713 ':''}${esc(t)}</button>`}).join('')}
+     <button type="button" class="vt-chip plus" onclick="declEdit.ajoutT=!declEdit.ajoutT;majDecl('vtnt')">+ Taille</button></div>
+   ${e.ajoutT?`<div class="vt-ajout"><input type="text" id="vtnt" placeholder="Ex. 54 M" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();declAjoutTaille()}">
+     <button type="button" class="btn sm" onclick="declAjoutTaille()">Ajouter</button></div>`:''}
+   <div class="vt-lbl">3. Couleurs <span style="font-weight:400">(aucune coch\u00e9e = produit d\u2019une seule couleur)</span></div>
+   <div class="vt-chips">${pal.map((c,i)=>{const on=e.couleurs.some(x=>cleNom(x.n)===cleNom(c.n));return `<button type="button" class="vt-chip ${on?'on':'off'}" onclick="declCouleur(${i})">${pastille(c.c)}${esc(c.n)}</button>`}).join('')}
+     <button type="button" class="vt-chip plus" onclick="declEdit.ajoutC=!declEdit.ajoutC;majDecl('vtnc')">+ Nouvelle couleur</button></div>
+   ${e.ajoutC?`<div class="vt-ajout"><input type="text" id="vtnc" placeholder="Nom de la couleur" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();declAjoutCouleur()}">
+     <input type="color" id="vtcc" value="#8a8a8a" title="Teinte affich\u00e9e"><button type="button" class="btn sm" onclick="declAjoutCouleur()">Ajouter</button></div>`:''}
+   ${e.couleurs.length&&gal.length?`<div class="vt-lbl">Photo de chaque couleur <span style="font-weight:400">(touche une couleur puis une photo)</span></div>
+   <div class="vt-pc">${e.couleurs.map((c,i)=>{const k=c.photo&&gal.includes(c.photo)?c.photo:'';
+     return `<button type="button" class="${e.photoC===i?'on':''}" onclick="declEdit.photoC=declEdit.photoC===${i}?null:${i};majDecl()">${k?`<img data-ph="${esc(k)}" alt="">`:'<span class="vide"></span>'}${esc(c.n)}</button>`}).join('')}</div>
+   ${e.photoC!=null&&e.couleurs[e.photoC]?`<div class="vt-choixph">${gal.map(k=>`<img data-ph="${esc(k)}" class="${e.couleurs[e.photoC].photo===k?'on':''}" onclick="declPhotoCouleur('${esc(k)}')" alt="">`).join('')}
+     <button type="button" onclick="declPhotoCouleur('')">Aucune</button></div>`:''}`:''}
+   <div class="vt-lbl" style="margin-top:4px">${nbc} case${nbc>1?'s':''} \u00b7 stock par taille et couleur${Object.keys(e.prix).length?' \u00b7 prix diff\u00e9rents en dor\u00e9':''}</div>
+   ${grille}
+   <button type="button" class="btn ghost sm" style="margin-top:6px" onclick="declEdit.prixOuvert=!declEdit.prixOuvert;majDecl()">${e.prixOuvert?'\u2713 Terminer les prix':'Prix diff\u00e9rent pour certaines cases'}</button>
+   <p class="muted" style="font-size:12px;margin:8px 0 0">Chaque case a son propre code-barres, imprim\u00e9 sur ses \u00e9tiquettes.
+     ${e.modele?'Le stock se modifie par \u00ab Entr\u00e9e en stock \u00bb ou \u00ab Corriger le stock \u00bb.':'Apr\u00e8s l\u2019enregistrement, tu saisis les quantit\u00e9s re\u00e7ues case par case.'}</p>
+  </div>`;
+}
+function majDecl(focus){
+  const z=$('#wdecl');if(!z||!declEdit)return;
+  z.outerHTML=declEdit.on?htmlDeclZone():'<div id="wdecl"></div>';
+  remplirPhotos($('#wdecl'));
+  if(focus){const f=document.getElementById(focus);if(f)setTimeout(()=>f.focus(),30)}
+}
+function basculerDecl(on){
+  declEdit.on=on;
+  const mo=document.querySelector('.modal');if(mo)mo.classList.toggle('fiche-l',on);
+  ['wst','wstm','wcb'].forEach(i=>{const e=$('#'+i);if(e)e.classList.toggle('hidden',on)});
+  const pk=$('#epk');if(pk)pk.closest('label').classList.toggle('hidden',on);
+  majDecl();
+}
+function declGrille(i){
+  const e=declEdit;
+  if(i<0){e.grille='';e.tailles=e.tailles.filter(t=>e.extraT.includes(t))}
+  else{const g=grillesTailles()[i];if(!g)return;e.grille=g.n;e.tailles=[...g.t]}
+  majDecl();
+}
+function declTaille(i){
+  const e=declEdit,toutes=toutesTailles(),t=toutes[i];if(t===undefined)return;
+  const on=e.tailles.includes(t);
+  e.tailles=toutes.filter(x=>x===t?!on:e.tailles.includes(x));
+  majDecl();
+}
+function declAjoutTaille(){
+  const i=$('#vtnt'),v=(i&&i.value||'').trim().replace(/\s+/g,' ').toUpperCase();if(!v)return;
+  const e=declEdit,ex=toutesTailles().find(t=>t.toUpperCase()===v);
+  if(ex){if(!e.tailles.includes(ex))e.tailles=toutesTailles().filter(x=>x===ex||e.tailles.includes(x))}
+  else{e.extraT.push(v);e.tailles.push(v)}
+  majDecl('vtnt');
+}
+function declCouleur(i){
+  const e=declEdit,c=paletteCouleurs(e.couleurs.concat(e.perso))[i];if(!c)return;
+  const k=e.couleurs.findIndex(x=>cleNom(x.n)===cleNom(c.n));
+  if(k>=0){e.couleurs.splice(k,1);if(e.photoC!=null)e.photoC=null}else e.couleurs.push({n:c.n,c:c.c});
+  majDecl();
+}
+function declAjoutCouleur(){
+  const n=majuscule((($('#vtnc')||{}).value||'').trim());if(!n)return toast('Nom de la couleur','ko');
+  const e=declEdit,c=($('#vtcc')||{}).value||'#8a8a8a';
+  const ex=paletteCouleurs(e.couleurs.concat(e.perso)).find(x=>cleNom(x.n)===cleNom(n));
+  if(!ex)e.perso.push({n,c});
+  if(!e.couleurs.some(x=>cleNom(x.n)===cleNom(n)))e.couleurs.push(ex?{n:ex.n,c:ex.c}:{n,c});
+  e.ajoutC=false;majDecl();
+}
+function declPrix(inp){
+  const k=inp.dataset.k,v=inp.value.trim(),pv=+(($('#epv')||{}).value)||0;
+  if(v===''||Math.abs((+v)-pv)<0.001)delete declEdit.prix[k];else declEdit.prix[k]=Math.round((+v)*100)/100;
+}
+function declPhotoCouleur(k){
+  const e=declEdit,c=e.couleurs[e.photoC];if(!c)return;
+  if(k)c.photo=k;else delete c.photo;
+  e.photoC=null;majDecl();
+}
+/* identifiant et code-barres d'une case */
+function idDecl(pid,t,c,pris){
+  const base=pid+'~'+slug([t,c].filter(Boolean).join(' ')||'unique');
+  let id=base;for(let n=2;prodParId(id)||pris.has(id);n++)id=base+'-'+n;
+  pris.add(id);return id;
+}
+function lettres(s,n){return slug(s||'').replace(/-/g,'').toUpperCase().slice(0,n)}
+function codeDecl(nom,marque,t,c,pris){
+  const base=[lettres(nom,10)+(marque?lettres(marque,4):''),lettres(c,8),String(t||'').toUpperCase().replace(/\s+/g,'')].filter(Boolean).join('-');
+  let code=base;for(let n=2;codeBarreUtilise(code)||pris.has(cleNom(code));n++)code=base+'-'+n;
+  pris.add(cleNom(code));return code;
+}
+/* enregistrement du mod\u00e8le et de ses cases (appel\u00e9 par sauverProduit) */
+async function sauverModele(id,d,libelle){
+  const e=declEdit,admin=S.role==='admin';if(!admin)return;
+  if(!e.tailles.length&&!e.couleurs.length)return toast('Choisis au moins une taille ou une couleur','ko');
+  const ts=e.tailles.length?e.tailles:[''],cs=e.couleurs.length?e.couleurs:[{n:''}];
+  if(ts.length*cs.length>200)return toast('Trop de cases (200 au maximum)','ko');
+  const avant=id?prodParId(id):null,kids=id?declsDe(id):[];
+  const voulues=[];cs.forEach(c=>ts.forEach(t=>voulues.push({t,c:c.n})));
+  const retirees=kids.filter(x=>x.actif!==false&&!voulues.some(v=>v.t===(x.taille||'')&&v.c===(x.couleur||'')));
+  const bloq=retirees.filter(x=>(+x.stock||0)!==0);
+  if(bloq.length)return toast('Il reste du stock en '+bloq.map(libDecl).join(', ')+' : corrige-le avant de retirer '+(bloq.length>1?'ces cases':'cette case'),'ko');
+  const pid=id||idNouvelleFiche(libelle,d.cat);
+  const abs=k=>k&&k.startsWith('~')?pid+k:k;
+  d.decl={grille:e.grille,tailles:e.tailles.slice(),couleurs:e.couleurs.map(c=>Object.assign({n:c.n,c:c.c||'#cccccc'},c.photo?{photo:abs(c.photo)}:{}))};
+  d.seuil=0;delete d.pack;
+  if(avant&&estPack(avant))d.pack=firebase.firestore.FieldValue.delete();
+  const paChange=!avant||Math.abs((+avant.pa||0)-d.pa)>0.001,ids=new Set(),codes=new Set(),nouveaux=[];
+  const b=db.batch(),now=Date.now();
+  if(id)b.update(col('produits').doc(id),d);else{d.stock=0;b.set(col('produits').doc(pid),d)}
+  voulues.forEach(v=>{
+    const x=kids.find(k=>(k.taille||'')===v.t&&(k.couleur||'')===v.c);
+    const k=cleCase(v.t,v.c),perso=e.prix[k]!==undefined;
+    const base={nom:d.nom,cat:d.cat,marque:d.marque,pv:perso?e.prix[k]:d.pv,pvPerso:perso,actif:d.actif,modele:pid,taille:v.t,couleur:v.c,maj:now};
+    if(x){if(paChange)base.pa=d.pa;b.update(col('produits').doc(x.id),base)}
+    else{
+      const cid=idDecl(pid,v.t,v.c,ids);
+      Object.assign(base,{pa:d.pa,stock:0,seuil:0,favori:false,dateEntree:d.dateEntree,codeBarre:codeDecl(d.nom,d.marque,v.t,v.c,codes)});
+      b.set(col('produits').doc(cid),base);nouveaux.push(Object.assign({id:cid},base));
+    }
+  });
+  retirees.forEach(x=>b.update(col('produits').doc(x.id),{actif:false,maj:now}));
+  try{
+    await suivre(b.commit());
+    if(!id&&!prodParId(pid))S.produits.push(Object.assign({id:pid},d));
+    nouveaux.forEach(n=>{if(!prodParId(n.id))S.produits.push(n)});
+    enregistrerGalerie(pid);
+    await ajouterMarqueListe(d.marque);
+    fermer();toast(nomComplet(d)+' enregistr\u00e9 \u00b7 '+voulues.length+' case'+(voulues.length>1?'s':''),'ok');
+    if(!id)setTimeout(()=>mouvementStock('ENTREE',{cat:d.cat,prod:pid}),350);
+    else if(S.page==='stock'&&!invActif)vueStock();
+  }catch(x){toast('Refus\u00e9 : '+(x.code||x.message),'ko')}
+}
+
+/* ---- Galerie photos : plusieurs photos par r\u00e9f\u00e9rence, la 1re est la photo principale (vignette de caisse) ---- */
+let galEdit=null;
+function initGalerie(p,id){return {keys:id?galerieDe(p):[],ajouts:{},suppr:[],change:false}}
+function htmlGalerie(){
+  const admin=S.role==='admin',g=galEdit.keys;
+  if(!g.length&&!admin)return '<div id="wgal"></div>';
+  return `<div id="wgal"><div class="vt-lbl">Photos${admin?` <span style="font-weight:400">(la 1re est la photo principale, affich\u00e9e en caisse \u00b7 \u2605 pour la changer)</span>`:''}</div>
+   <div class="vt-gal">${g.map((k,i)=>`<figure>${i?'':'<span class="pp">Principale</span>'}<img data-ph="${esc(k)}" alt="" onclick="zoomPhoto(this)">
+     ${admin?`<div class="act">${i?`<button type="button" title="Mettre en photo principale" onclick="galPrincipale(${i})">\u2605</button>`:'<span></span>'}
+       <button type="button" title="Retirer la photo" onclick="galRetirer(${i})">\u2715</button></div>`:''}</figure>`).join('')}
+    ${admin&&g.length<8?`<label class="add"><span style="font-size:22px">+</span>${g.length?'Ajouter des photos':'Ajouter une photo'}
+      <input type="file" accept="image/*" multiple onchange="galAjouter(this)"></label>`:''}</div></div>`;
+}
+function majGal(){const z=$('#wgal');if(z){z.outerHTML=htmlGalerie();remplirPhotos($('#wgal'))}if(declEdit&&declEdit.on)majDecl()}
+function remplirPhotos(root){
+  if(!root)return;
+  root.querySelectorAll('img[data-ph]').forEach(i=>{
+    const k=i.dataset.ph,a=galEdit&&galEdit.ajouts[k];
+    if(a){i.src=a.img;return}
+    if(photosCache[k]){i.src=photosCache[k];return}
+    chargerPhotoCle(k).then(src=>{if(src)document.querySelectorAll('img[data-ph="'+k+'"]').forEach(x=>x.src=src)}).catch(()=>{});
+  });
+}
+function zoomPhoto(i){
+  if(!i||!i.src)return;
+  const z=document.createElement('div');z.className='photo-zoom';z.onclick=()=>z.remove();
+  z.innerHTML=`<img src="${i.src}" alt="">`;document.body.appendChild(z);
+}
+async function galAjouter(inp){
+  const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;
+  for(const f of fs.slice(0,Math.max(0,8-galEdit.keys.length))){
+    const url=URL.createObjectURL(f);
+    try{
+      const im=new Image();im.src=url;await im.decode();
+      const img=reduireImage(im,900,180000),v=reduireImage(im,220,20000);
+      if(!img||!v){toast('Photo trop lourde','ko');continue}
+      const k='~'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      galEdit.ajouts[k]={img,v};galEdit.keys.push(k);galEdit.change=true;
+    }catch(e){toast('Image illisible \u2014 essaie en JPEG ou PNG','ko')}
+    finally{URL.revokeObjectURL(url)}
+  }
+  majGal();
+}
+function galRetirer(i){
+  const k=galEdit.keys.splice(i,1)[0];if(k===undefined)return;
+  if(galEdit.ajouts[k])delete galEdit.ajouts[k];else galEdit.suppr.push(k);
+  if(declEdit)declEdit.couleurs.forEach(c=>{if(c.photo===k)delete c.photo});
+  galEdit.change=true;majGal();
+}
+function galPrincipale(i){const k=galEdit.keys.splice(i,1)[0];galEdit.keys.unshift(k);galEdit.change=true;majGal()}
+async function vignetteDe(src){
+  if(!src)return null;
+  const im=new Image();im.src=src;await im.decode();return reduireImage(im,220,20000);
+}
+/* \u00e9crit les nouvelles photos, retire les photos enlev\u00e9es, met \u00e0 jour la vignette de caisse et la liste galerie de la fiche */
+async function enregistrerGalerie(pid){
+  const e=galEdit;galEdit=null;if(!e||!e.change||!pid)return;
+  const abs=k=>k.startsWith('~')?pid+k:k,keys=e.keys.map(abs);
+  try{
+    const b=db.batch(),maj=Date.now();
+    e.suppr.forEach(k=>{if(!keys.includes(k)){b.delete(col('photos').doc(k));delete photosCache[k]}});
+    e.keys.forEach(k=>{const a=e.ajouts[k];if(a){b.set(col('photos').doc(abs(k)),{img:a.img,maj});photosCache[abs(k)]=a.img}});
+    if(!keys.length)b.delete(col('vignettes').doc(pid));
+    else{
+      const a=e.ajouts[e.keys[0]],v=a?a.v:await vignetteDe(await chargerPhotoCle(keys[0]));
+      if(v)b.set(col('vignettes').doc(pid),{v,maj});
+    }
+    b.update(col('produits').doc(pid),{galerie:keys});
+    await suivre(b.commit());
+  }catch(x){toast('Photos non enregistr\u00e9es : '+(x.code||x.message),'ko')}
+}
+
+/* ---- \u00c9tiquettes d'un mod\u00e8le : une ligne par case, quantit\u00e9 = stock ou quantit\u00e9 re\u00e7ue ---- */
+function etiquettesModele(id,qtes){
+  const p=prodParId(id);if(!p)return;
+  const l=declsActives(p).filter(x=>!qtes||+qtes[x.id]>0);
+  modale(`<h2>\u{1F3F7} \u00c9tiquettes</h2>
+   <p style="margin:-6px 0 10px"><b>${esc(nomComplet(p))}</b> <span class="muted">\u00b7 une ligne par taille et couleur</span></p>
+   <div style="max-height:50vh;overflow-y:auto">${l.map(x=>{const n=qtes?(+qtes[x.id]||0):Math.max(0,+x.stock||0);
+     return `<div class="ligne ligne-etq"><label class="etq-nom"><input type="checkbox" class="ecb" value="${x.id}" ${n>0?'checked':''} style="width:auto">
+       <b>${esc(libDecl(x)||'Unique')}</b> <span class="muted" style="font-size:11.5px">${esc(x.codeBarre||'')}</span></label>
+       <span class="muted etq-prix">${eur(x.pv)}</span>
+       <input type="number" class="eqt" data-id="${x.id}" value="${Math.max(1,n)}" min="1" style="width:66px"></div>`}).join('')}</div>
+   ${peutImprimer()?'':'<p class="muted">Sans imprimante d\u00e9clar\u00e9e, la planche s\u2019affiche \u00e0 l\u2019\u00e9cran : imprime-la depuis un ordinateur.</p>'}
+   <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Plus tard</button>
+    <button class="btn" onclick="imprimerEtiquettes()">Imprimer</button></div>`);
+}
+
+/* ---- Entr\u00e9e en stock / correction d'un mod\u00e8le : une case par taille et couleur ---- */
+function htmlGrilleMvt(p){
+  const entree=mvtType==='ENTREE',d=p.decl||{},l=declsActives(p);
+  const ts=(d.tailles||[]).length?d.tailles:[''],cs=(d.couleurs||[]).length?d.couleurs:[{n:''}];
+  const x=(t,c)=>l.find(e=>(e.taille||'')===t&&(e.couleur||'')===c);
+  return `<div class="vt-lbl">${entree?'Quantit\u00e9s re\u00e7ues':'Stock r\u00e9el compt\u00e9'} par taille et couleur <span style="font-weight:400">(case vide = pas de changement)</span></div>
+   <div class="vt-gwrap"><table class="vt-grille"><tr><th></th>${ts.map(t=>`<th>${esc(t)}</th>`).join('')}</tr>
+   ${cs.map(c=>`<tr><th class="c">${c.n?pastille(c.c)+' '+esc(c.n):''}</th>${ts.map(t=>{const e=x(t,c.n);if(!e)return '<td class="tot">\u2014</td>';
+     return `<td class="in"><input type="number" class="mvq" data-id="${e.id}" min="0" step="1" inputmode="numeric" placeholder="${entree?'0':nb(e.stock||0)}" oninput="apercuPMP()">
+       <small class="m">stock ${nb(e.stock||0)}</small></td>`}).join('')}</tr>`).join('')}</table></div>
+   <div id="mvtot" class="muted" style="margin:6px 0 12px;font-size:13px"></div>`;
+}
+async function validerMouvementModele(p,type,suivant){
+  const entree=type==='ENTREE',com=$('#mc').value.trim(),cat=($('#mcat')||{}).value||'';
+  const saisies=[...document.querySelectorAll('.mvq')].filter(i=>i.value.trim()!=='')
+    .map(i=>({x:prodParId(i.dataset.id),q:Math.round(+i.value)})).filter(s=>s.x&&!isNaN(s.q)&&s.q>=0&&(!entree||s.q>0));
+  if(!saisies.length)return toast(entree?'Saisis au moins une quantit\u00e9':'Saisis au moins un stock compt\u00e9','ko');
+  const lot=entree?(+($('#mpa')||{}).value||0):0,op=operateurChoisi('mop'),qtes={};
+  try{
+    const b=db.batch();let n=0;
+    saisies.forEach(({x,q})=>{
+      const delta=entree?q:q-(+x.stock||0);if(!delta)return;
+      const maj={stock:firebase.firestore.FieldValue.increment(delta)};let pmp=null;
+      if(entree){maj.dateEntree=today();
+        if(lot>0){const st=Math.max(0,+x.stock||0),a=+x.pa||0;pmp=st>0&&a>0?Math.round(((st*a+q*lot)/(st+q))*100)/100:lot;maj.pa=pmp}}
+      b.update(col('produits').doc(x.id),maj);
+      b.set(col('mouvements').doc(),{ts:Date.now(),date:today(),ref:x.id,nom:nomComplet(x),type,qte:delta,vendeur:op,com,
+        ...(entree&&lot>0?{paLot:lot,paMoyen:pmp}:{})});
+      if(entree)qtes[x.id]=q;n+=delta;
+    });
+    if(!Object.keys(qtes).length&&entree)return toast('Saisis au moins une quantit\u00e9','ko');
+    if(entree)b.update(col('produits').doc(p.id),Object.assign({dateEntree:today()},lot>0?{pa:lot}:{}));
+    await suivre(b.commit());
+    toast(entree?'Entr\u00e9e enregistr\u00e9e \u00b7 '+nb(n)+' article'+(n>1?'s':''):'Stock corrig\u00e9','ok');
+    fermer();
+    if(suivant){mouvementStock('ENTREE',{cat,com});const s=$('#mop');if(s)s.value=op;return}
+    let rep=false;if(entree)Object.keys(qtes).forEach(id=>{if(invReporter(id,qtes[id],true))rep=true});
+    if(rep)toast('Quantit\u00e9s report\u00e9es dans l\u2019inventaire','ok');else if(S.page==='stock'&&!invActif)vueStock();
+    if(entree)setTimeout(()=>etiquettesModele(p.id,qtes),350);
+  }catch(e){toast('Refus\u00e9 : '+(e.code||e.message),'ko')}
+}
+
+/* ---- Options : grilles de tailles propos\u00e9es dans la fiche produit ---- */
+let grillesOuvertes=false;
+function carteGrilles(){
+  const g=grillesTailles();
+  return `<div class="card"><div class="repli-hd" onclick="grillesOuvertes=!grillesOuvertes;vueOptions()">
+     <h3>Grilles de tailles (${g.length})</h3><span class="fleche-panier" style="display:inline-flex">${grillesOuvertes?'\u25B2':'\u25BC'}</span></div>
+   ${grillesOuvertes?`<div style="margin-top:12px">
+     <p class="muted" style="margin-bottom:10px">Propos\u00e9es dans la fiche produit quand un article a des tailles. Tailles s\u00e9par\u00e9es par des espaces,
+       ou par des virgules si une taille contient un espace (ex. 54 M, 56 L). Une grille vid\u00e9e est supprim\u00e9e.</p>
+     ${g.concat([{n:'',t:[]}]).map(x=>`<div class="row" style="align-items:flex-end">
+       <label class="field" style="flex:0 0 32%"><span>${x.n?'Nom':'Nouvelle grille'}</span><input type="text" class="grn" value="${esc(x.n)}" placeholder="Ex. Qamis"></label>
+       <label class="field"><span>Tailles</span><input type="text" class="grt" value="${esc(x.t.some(t=>/\s/.test(t))?x.t.join(', '):x.t.join(' '))}" placeholder="Ex. 52 54 56 58 60"></label></div>`).join('')}
+     <button class="btn" onclick="sauverGrilles()">Enregistrer les grilles</button></div>`:''}</div>`;
+}
+async function sauverGrilles(){
+  const n=[...document.querySelectorAll('.grn')],t=[...document.querySelectorAll('.grt')];
+  const l=n.map((x,i)=>{const v=t[i].value.trim();
+    return {n:x.value.trim(),t:[...new Set((v.includes(',')?v.split(','):v.split(/\s+/)).map(s=>s.trim().toUpperCase()).filter(Boolean))]}}).filter(g=>g.n&&g.t.length);
+  if(!l.length)return toast('Garde au moins une grille','ko');
+  try{await docParams().set({grilles:l},{merge:true});S.params.grilles=l;toast('Grilles enregistr\u00e9es','ok');vueOptions()}
+  catch(e){toast('Refus\u00e9 : '+(e.code||e.message),'ko')}
+}
 async function ajouterMarqueListe(m){
   if(!m||S.role!=='admin')return;
   const l=listeMarques();if(l.some(x=>cleMq(x)===cleMq(m))&&Array.isArray(S.params.marques))return;
@@ -1252,7 +1713,7 @@ function dessinerGrille(){
   if(q.length<3&&!cat){g.innerHTML='';if(astuce)astuce.style.display='';return}
   if(astuce)astuce.style.display='none';
   const fav=modeFavoris();
-  let l=prodActifs();
+  let l=prodActifs().filter(p=>!estDecl(p));
   if(q.length>=3)l=l.filter(p=>(p.nom+' '+(p.marque||'')+' '+(p.cat||'')+' '+(p.codeBarre||'')).toLowerCase().includes(q));
   else if(cat==='Favoris'){
     const f=l.filter(p=>p.favori);
@@ -1275,13 +1736,14 @@ function dessinerGrille(){
 const tuiles=new Map();
 function tuile(p,fav){
   const pk=estPack(p),st=stockAff(p),seuil=+p.seuil||0,bas=!pk&&seuil>0&&st<=seuil,img=S.vignettes[p.id]||'';
-  const sig=[fav?1:0,p.nom,p.marque,p.cat,st,seuil,p.pv,p.favori?1:0,pk?1:0,aJumeau(p)?1:0].join('|');
+  const md=estModele(p);
+  const sig=[fav?1:0,p.nom,p.marque,p.cat,st,seuil,p.pv,p.favori?1:0,pk?1:0,aJumeau(p)?1:0,md?JSON.stringify(p.decl):''].join('|');
   const t=tuiles.get(p.id);if(t&&t.sig===sig&&t.img===img)return t.el;
   const tpl=document.createElement('template');
   tpl.innerHTML=`<button class="pastille-prod ${st<=0&&!fav?'rupture':''} ${fav?'mode-fav':''}" onclick="${fav?`epingler('${p.id}')`:`ajouter('${p.id}')`}">
       <span class="fav ${p.favori?'on':''}" onclick="event.stopPropagation();basculerFavori('${p.id}')">${p.favori?'\u2605':'\u2606'}</span>
       ${img?'<img class="vign" alt="" loading="lazy">':''}
-      <span class="n">${esc(p.nom)}</span>${mqTuile(p)}
+      <span class="n">${esc(p.nom)}</span>${mqTuile(p)}${md&&!fav?`<span class="vt-info">${infoTuileDecl(p)}</span>`:''}
       ${fav?`<span class="s">${p.favori?'d\u00e9j\u00e0 favori':esc(p.cat||'')}</span><span class="epingle">${p.favori?'\u2605 \u00e9ping\u00e9':'+ Favoris'}</span>`
            :`<span class="s ${bas?'bas':''}">${pk?'<span class="pk">pack</span> ':''}${st<=0?'rupture':(pk?nb(st)+' dispo':'stock '+nb(st))}</span><span class="p">${eur(p.pv)}</span>`}
       </button>`;
@@ -1295,7 +1757,8 @@ async function epingler(id){
   viderRecherche();
 }
 function ajouter(id){
-  const p=S.produits.find(x=>x.id===id);if(!p)return;
+  const p=prodParId(id);if(!p)return;
+  if(estModele(p))return choisirDeclinaison(p.id);
   const l=S.panier.find(x=>x.ref===p.id);
   if(l)l.qte++;else S.panier.push(Object.assign({ref:p.id,nom:nomComplet(p)+(aJumeau(p)&&p.cat?' ('+p.cat+')':''),marque:p.marque||'',pa:+p.pa||0,pv:+p.pv||0,qte:1,remise:0},
     estPack(p)?{pack:p.pack.map(c=>({ref:c.ref,qte:+c.qte||1,nom:c.nom||''}))}:{}));
@@ -1309,8 +1772,9 @@ function ajouter(id){
 function scanner(code){
   if(!code)return;
   const c=code.toLowerCase();
-  const p=prodActifs().find(x=>(x.codeBarre||'').toLowerCase()===c)||prodActifs().find(x=>nomComplet(x).toLowerCase()===c)||prodActifs().find(x=>x.nom.toLowerCase()===c&&!x.marque)||prodActifs().find(x=>x.id===slug(c));
-  if(p){if(modeFavoris())epingler(p.id);else{ajouter(p.id);toast(p.nom+' ajout\u00e9','ok')}}
+  const a=prodActifs(),v=a.filter(x=>!estDecl(x));
+  const p=a.find(x=>(x.codeBarre||'').toLowerCase()===c)||v.find(x=>nomComplet(x).toLowerCase()===c)||v.find(x=>x.nom.toLowerCase()===c&&!x.marque)||v.find(x=>x.id===slug(c));
+  if(p){if(modeFavoris())epingler(p.id);else{ajouter(p.id);if(!estModele(p))toast(nomComplet(p)+' ajout\u00e9','ok')}}
   else toast('Code inconnu : '+code,'ko');
 }
 function totaux(){
@@ -2067,7 +2531,8 @@ function ligneProduit(p){
   const pk=estPack(p),st=stockAff(p);
   return `<tr data-id="${p.id}" class="${!pk&&st<0?'neg':((!pk&&+p.seuil>0&&st<=+p.seuil)?'alerte':'')}">
        <td><b>${esc(p.nom)}</b>${p.marque?` <span class="mq-l">${esc(p.marque)}</span>`:''}${pk?' <span class="pill pk">pack</span>':''}${p.actif===false?' <span class="pill nr">inactif</span>':''}${!p.pv?' <span class="pill ret">prix \u00e0 saisir</span>':''}
-         ${pk?`<div class="muted" style="font-size:11.5px;margin-top:2px">${esc(libPack(p))}</div>`:''}</td>
+         ${pk?`<div class="muted" style="font-size:11.5px;margin-top:2px">${esc(libPack(p))}</div>`:''}
+         ${estModele(p)?`<div class="muted" style="font-size:11.5px;margin-top:2px">${((p.decl||{}).couleurs||[]).map(c=>pastille(c.c,'pt')).join('')} ${esc(resumeDecl(p))}</div>`:''}</td>
        <td class="tright" data-l="PV"><b>${eur(p.pv)}</b></td>
        <td class="tright" data-l="${pk?'Dispo':'Stock'}"><b style="${!pk&&st<0?'color:var(--rouge)':''}">${nb(st)}</b></td>
        <td class="muted" data-l="Entr\u00e9e">${p.dateEntree?dateFr(p.dateEntree):'\u2014'}</td>
@@ -2087,7 +2552,12 @@ function vueProduits(){vueStock()}
 async function reactiverProduit(id){
   const p=S.produits.find(x=>x.id===id);if(!p)return;
   if(!confirm('R\u00e9activer \u00ab '+p.nom+' \u00bb ? Elle redeviendra vendable en caisse.'))return;
-  try{await col('produits').doc(id).update({actif:true,fusionneVers:null});toast(p.nom+' r\u00e9activ\u00e9','ok');vueProduits()}
+  try{
+    if(estModele(p)){const b=db.batch(),d=p.decl;b.update(col('produits').doc(id),{actif:true,fusionneVers:null});
+      declsDe(id).forEach(x=>{if(((d.tailles||[]).length?d.tailles.includes(x.taille):!x.taille)&&((d.couleurs||[]).length?d.couleurs.some(c=>c.n===x.couleur):!x.couleur))b.update(col('produits').doc(x.id),{actif:true})});
+      await suivre(b.commit());
+    }else await col('produits').doc(id).update({actif:true,fusionneVers:null});
+    toast(p.nom+' r\u00e9activ\u00e9','ok');vueProduits()}
   catch(e){toast('Refus\u00e9 : '+(e.code||e.message),'ko')}
 }
 function basculerFavori(id){const p=S.produits.find(x=>x.id===id);col('produits').doc(id).update({favori:!p.favori})}
@@ -2095,12 +2565,15 @@ function basculerFavori(id){const p=S.produits.find(x=>x.id===id);col('produits'
 /* ---- Fiche produit : cat\u00e9gorie d'abord, nom qui pr\u00e9-remplit ---- */
 function editerProduit(id){
   const p=id?S.produits.find(x=>x.id===id):{nom:'',cat:'',marque:'',pa:0,pv:0,stock:0,seuil:3,actif:true,favori:false,dateEntree:today()};
+  if(!p)return;
+  if(estDecl(p)&&prodParId(p.modele))return editerProduit(p.modele);
+  const md=estModele(p),simple=!estPack(p)&&!md;
   const cats=ordreCats().concat([...new Set(S.produits.map(x=>x.cat).filter(Boolean))]).filter((v,i,a)=>a.indexOf(v)===i);
   const mqs=listeMarques();if(p.marque&&!mqs.includes(p.marque))mqs.push(p.marque);
-  photoEdit=null;
-  const vign=id?S.vignettes[id]:null;
+  ficheEnCours=id||null;
+  declEdit=initDeclEdit(p);galEdit=initGalerie(p,id);
   modale(`<h2>${id?'Modifier':'Nouveau produit'}</h2>
-   ${htmlPhotoFiche(vign)}
+   ${htmlGalerie()}
    <label class="field"><span>1. Cat\u00e9gorie</span>
      <select id="ec" onchange="changerCat()">${['',...cats].map(c=>`<option value="${esc(c)}" ${p.cat===c?'selected':''}>${c?esc(c):'\u2014 choisir \u2014'}</option>`).join('')}
        <option value="__new">+ Nouvelle cat\u00e9gorie\u2026</option></select></label>
@@ -2116,18 +2589,21 @@ function editerProduit(id){
    <div id="alertedbl"></div>
    <div class="row"><label class="field"><span>Prix d\u2019achat</span><input type="number" id="epa" step="0.5" value="${p.pa||0}"></label>
     <label class="field"><span>Prix de vente</span><input type="number" id="epv" step="0.5" value="${p.pv||0}"></label></div>
-   ${S.role==='admin'&&(!id||estPack(p)||!(+p.stock))?`<label class="pack-ck"><input type="checkbox" id="epk" ${estPack(p)?'checked':''} onchange="basculerPack(this.checked,'epa',['wst','wstm'])" style="width:auto">
+   ${S.role==='admin'&&!md&&(!id||estPack(p)||!(+p.stock))?`<label class="pack-ck"><input type="checkbox" id="epk" ${estPack(p)?'checked':''} onchange="basculerPack(this.checked,'epa',['wst','wstm']);const dc=$('#wdc');if(dc)dc.classList.toggle('hidden',this.checked)" style="width:auto">
      <span><b>C\u2019est un pack</b> <span class="muted">\u2014 plusieurs produits vendus ensemble \u00e0 un prix</span></span></label>`
 :''}
+   ${S.role==='admin'&&!md&&!estPack(p)&&(!id||!(+p.stock))?`<label class="pack-ck" id="wdc"><input type="checkbox" id="edc" onchange="basculerDecl(this.checked)" style="width:auto">
+     <span><b>Ce produit a des tailles ou des couleurs</b> <span class="muted">\u2014 une case de stock par taille et couleur</span></span></label>`:''}
+   <div id="wdecl"></div>
    <div id="wpack" class="hidden pack-zone"><p class="muted" style="margin:0 0 8px">Vendre un pack retire ses produits du stock. Le pack n\u2019a pas de stock \u00e0 lui.</p></div>
-   <div class="row" id="wst"><label class="field"><span>Stock</span><input type="number" id="est" value="${p.stock||0}" ${id?'disabled':''}></label>
+   <div class="row ${md?'hidden':''}" id="wst"><label class="field"><span>Stock</span><input type="number" id="est" value="${p.stock||0}" ${id?'disabled':''}></label>
     <label class="field"><span>Seuil d\u2019alerte</span><input type="number" id="ese" value="${p.seuil||0}"></label></div>
-   ${id?'<p class="muted" id="wstm">Le stock se modifie depuis l\u2019onglet Stock (entr\u00e9e en stock ou inventaire), ce qui met aussi la date et le prix moyen \u00e0 jour.</p>':''}
+   ${id?'<p class="muted '+(md?'hidden':'')+'" id="wstm">Le stock se modifie depuis l\u2019onglet Stock (entr\u00e9e en stock ou inventaire), ce qui met aussi la date et le prix moyen \u00e0 jour.</p>':''}
    <div class="row">
      <label class="field"><span>Entr\u00e9e en stock</span>
        <span class="date-wrap" style="display:flex"><button class="btn ghost" tabindex="-1" type="button" style="width:100%;min-width:0">${dateCourt(p.dateEntree||today())}</button>
          <input type="date" id="ede" value="${p.dateEntree||today()}" onchange="if(this.value)this.previousElementSibling.textContent=dateCourt(this.value)"></span></label>
-     <label class="field"><span>Code-barres</span><input type="text" id="ecb" value="${esc(p.codeBarre||'')}">
+     <label class="field ${md?'hidden':''}" id="wcb"><span>Code-barres</span><input type="text" id="ecb" value="${esc(p.codeBarre||'')}">
        <small class="muted" style="display:block;margin-top:3px;font-size:11px">vide = nom et marque servent de code</small></label></div>
    <div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="efa" ${p.favori?'checked':''} style="width:auto"> Favori en caisse</label>
    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eac" ${p.actif!==false?'checked':''} style="width:auto"> Actif</label></div>
@@ -2136,53 +2612,26 @@ function editerProduit(id){
    ${id&&!estPack(p)?`<div class="actions-fiche">
      <button class="btn ghost" onclick="fermer();mouvementStock('ENTREE',{cat:'${esc(p.cat||'').replace(/'/g,'')}',prod:'${id}'})">+ Entr\u00e9e en stock</button>
      <button class="btn ghost" onclick="fermer();mouvementStock('INVENTAIRE',{cat:'${esc(p.cat||'').replace(/'/g,'')}',prod:'${id}'})">Corriger le stock</button>
-     <button class="btn ghost" onclick="fermer();etiquettesProduit('${id}',${Math.max(1,+p.stock||1)})">\u{1F3F7} \u00c9tiquettes</button></div>`:''}
+     <button class="btn ghost" onclick="fermer();${md?`etiquettesModele('${id}')`:`etiquettesProduit('${id}',${Math.max(1,+p.stock||1)})`}">\u{1F3F7} \u00c9tiquettes</button></div>`:''}
    ${id&&S.role==='admin'?`<button class="btn ghost btn-suppr" type="button" onclick="supprimerProduit('${id}')">\u{1F5D1} Supprimer la fiche</button>`:''}
    ${S.role==='admin'?'':'<p class="muted" style="margin-top:8px">Modification de la fiche r\u00e9serv\u00e9e \u00e0 l\u2019appareil administrateur.</p>'}
    <div class="modal-ft"><button class="btn ghost" onclick="fermer()">${S.role==='admin'?'Annuler':'Fermer'}</button>
     ${S.role==='admin'?`<button class="btn" onclick="sauverProduit('${id||''}')">Enregistrer</button>`:''}</div>`);
   if(S.role!=='admin')document.querySelectorAll('.modal input,.modal select').forEach(x=>x.disabled=true);
-  ficheEnCours=id||null;
   compoEdit=estPack(p)?p.pack.map(c=>({ref:c.ref,qte:+c.qte||1})):[];
   compoPaAuto=!estPack(p);
   const pa=$('#epa');if(pa)pa.addEventListener('input',()=>{compoPaAuto=false});
   if(estPack(p)){basculerPack(true,'epa',['wst','wstm']);if(S.role!=='admin')document.querySelectorAll('.modal input,.modal select,.modal .compo-l button').forEach(x=>x.disabled=true)}
   majListeNoms();
-  if(vign)chargerPhoto(id);
+  if(md){majDecl();const mo=document.querySelector('.modal');if(mo)mo.classList.add('fiche-l')}
+  remplirPhotos($('#wgal'));
 }
 let ficheEnCours=null,nouvelEtq=null;
 
 /* ---- Photo produit : grande photo (collection photos, lue \u00e0 l'ouverture de la fiche)
    et vignette (collection vignettes, \u00e9cout\u00e9e en continu pour la grille de caisse).
    Les deux sont r\u00e9duites dans le navigateur puis stock\u00e9es en JPEG dans Firestore. ---- */
-let photoEdit=null;const photosCache={};
-function htmlPhotoFiche(src){
-  const admin=S.role==='admin';
-  if(!src&&!admin)return '';
-  return `<div class="photo-fiche">
-    <div class="photo-cadre" id="phcadre" onclick="voirPhoto()">${src?`<img id="phimg" src="${src}" alt="">`:'<span class="muted">Pas de photo</span>'}</div>
-    ${admin?`<div class="photo-btns">
-      <label class="btn ghost sm" id="phlab">\u{1F4F7} ${src?'Changer la photo':'Ajouter une photo'}<input type="file" accept="image/*" onchange="choisirPhoto(this)"></label>
-      <button class="btn ghost sm ${src?'':'hidden'}" id="phsup" type="button" onclick="retirerPhoto()">Retirer la photo</button></div>`:''}
-  </div>`;
-}
-function afficherPhotoFiche(src){
-  const c=$('#phcadre');if(!c)return;
-  c.innerHTML=src?`<img id="phimg" src="${src}" alt="">`:'<span class="muted">Pas de photo</span>';
-  const l=$('#phlab');if(l)l.firstChild.textContent='\u{1F4F7} '+(src?'Changer la photo':'Ajouter une photo');
-  const b=$('#phsup');if(b)b.classList.toggle('hidden',!src);
-}
-async function chargerPhoto(id){
-  try{
-    if(!photosCache[id]){const d=await col('photos').doc(id).get();if(d.exists&&d.data().img)photosCache[id]=d.data().img}
-    if(photosCache[id]&&ficheEnCours===id&&!photoEdit)afficherPhotoFiche(photosCache[id]);
-  }catch(e){}
-}
-function voirPhoto(){
-  const i=$('#phimg');if(!i)return;
-  const z=document.createElement('div');z.className='photo-zoom';z.onclick=()=>z.remove();
-  z.innerHTML=`<img src="${i.src}" alt="">`;document.body.appendChild(z);
-}
+const photosCache={};
 function reduireImage(im,cote,limite){
   const cv=document.createElement('canvas'),x=cv.getContext('2d');
   let r=Math.min(1,cote/Math.max(im.naturalWidth,im.naturalHeight)),u='';
@@ -2193,25 +2642,6 @@ function reduireImage(im,cote,limite){
     r*=.8;
   }
   return u.length<=limite?u:null;
-}
-async function choisirPhoto(inp){
-  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
-  const url=URL.createObjectURL(f);
-  try{
-    const im=new Image();im.src=url;await im.decode();
-    const img=reduireImage(im,900,180000),v=reduireImage(im,220,20000);
-    if(!img||!v)return toast('Photo trop lourde','ko');
-    photoEdit={img,v};afficherPhotoFiche(img);
-  }catch(e){toast('Image illisible \u2014 essaie en JPEG ou PNG','ko')}
-  finally{URL.revokeObjectURL(url)}
-}
-function retirerPhoto(){photoEdit='suppr';afficherPhotoFiche(null)}
-function enregistrerPhoto(pid){
-  if(!photoEdit||!pid)return;
-  const b=db.batch(),e=photoEdit;photoEdit=null;
-  if(e==='suppr'){b.delete(col('photos').doc(pid));b.delete(col('vignettes').doc(pid));delete photosCache[pid]}
-  else{const maj=Date.now();b.set(col('photos').doc(pid),{img:e.img,maj});b.set(col('vignettes').doc(pid),{v:e.v,maj});photosCache[pid]=e.img}
-  suivre(b.commit()).catch(x=>toast('Photo non enregistr\u00e9e : '+(x.code||x.message),'ko'));
 }
 function changerCat(){
   const s=$('#ec'),w=$('#wnc');
@@ -2243,7 +2673,7 @@ function majListeNoms(){
 function prefillProduit(){
   const nom=cleNom($('#en').value||''),z=$('#alertedbl');
   const mq=cleNom(marqueSaisie());
-  const memeNom=S.produits.filter(x=>cleNom(x.nom)===nom&&x.id!==ficheEnCours);
+  const memeNom=S.produits.filter(x=>!estDecl(x)&&cleNom(x.nom)===nom&&x.id!==ficheEnCours);
   if(!memeNom.length){if(z)z.innerHTML='';return}
   const memeMq=memeNom.filter(x=>cleNom(x.marque||'')===mq);
   const src=memeMq[0]||memeNom[0];
@@ -2269,9 +2699,10 @@ async function sauverProduit(id){
   const cat=catSaisie();if(!cat)return toast('Cat\u00e9gorie obligatoire','ko');
   const marque=marqueSaisie();
   const libelle=nom+(marque?' '+marque:'');
-  const dbl=S.produits.find(p=>p.id!==id&&memeFiche(p,nom,marque,cat));
+  const dbl=S.produits.find(p=>p.id!==id&&!estDecl(p)&&memeFiche(p,nom,marque,cat));
   if(dbl)return toast('\u00ab '+nomComplet(dbl)+' \u00bb existe d\u00e9j\u00e0 en '+cat+' \u2014 ouvre sa fiche','ko');
-  const cbSaisi=$('#ecb').value.trim(),avant=id?prodParId(id):null;
+  const decl=!!(declEdit&&declEdit.on);
+  const cbSaisi=decl?'':$('#ecb').value.trim(),avant=id?prodParId(id):null;
   if(cbSaisi&&(!avant||cleNom(avant.codeBarre||'')!==cleNom(cbSaisi))){
     const autre=codeBarreUtilise(cbSaisi,id);
     if(autre)return toast('Code-barres d\u00e9j\u00e0 utilis\u00e9 par \u00ab '+nomComplet(autre)+' \u00bb ('+(autre.cat||'')+')','ko');
@@ -2280,6 +2711,7 @@ async function sauverProduit(id){
     seuil:+$('#ese').value||0,codeBarre:cbSaisi||codeBarreDefaut(libelle,cat,id),
     dateEntree:$('#ede').value||today(),
     favori:$('#efa').checked,actif:$('#eac').checked,maj:Date.now()};
+  if(decl){if(avant&&avant.codeBarre)d.codeBarre=avant.codeBarre;return sauverModele(id,d,libelle)}
   const pk=!!($('#epk')&&$('#epk').checked);
   if(pk){
     const compo=lireCompo();
@@ -2310,7 +2742,7 @@ async function sauverProduit(id){
       nouvelEtq={id:nid,qte:d.stock};
       if(invReporter(nid,d.stock,false))toast('Quantit\u00e9 report\u00e9e dans l\u2019inventaire','ok');
     }
-    enregistrerPhoto(pid);
+    enregistrerGalerie(pid);
     await ajouterMarqueListe(marque);
     fermer();toast('Produit enregistr\u00e9','ok');
     if(nouvelEtq){const e=nouvelEtq;nouvelEtq=null;proposerEtiquettes(e.id,e.qte)}
@@ -2321,8 +2753,9 @@ async function sauverProduit(id){
 function supprimerProduit(id){
   const p=prodParId(id);if(!p)return;
   if(S.role!=='admin')return toast('R\u00e9serv\u00e9 \u00e0 l\u2019appareil administrateur','ko');
-  const packs=S.produits.filter(x=>estPack(x)&&x.pack.some(c=>c.ref===id));
-  const st=estPack(p)?0:(+p.stock||0);
+  const ids=[id,...declsDe(id).map(x=>x.id)];
+  const packs=S.produits.filter(x=>estPack(x)&&x.pack.some(c=>ids.includes(c.ref)));
+  const st=estPack(p)?0:estModele(p)?declsDe(id).reduce((s,x)=>s+Math.abs(+x.stock||0),0):(+p.stock||0);
   if(packs.length||st!==0){
     return modale(`<h2>Suppression impossible</h2>
      <p style="margin-bottom:10px"><b>${esc(nomComplet(p))}</b> ne peut pas \u00eatre supprim\u00e9 pour l\u2019instant :</p>
@@ -2349,12 +2782,14 @@ async function confirmerSuppression(id){
   try{
     const b=db.batch();
     b.delete(col('produits').doc(id));
-    if(S.vignettes[id]){b.delete(col('photos').doc(id));b.delete(col('vignettes').doc(id));delete photosCache[id]}
+    declsDe(id).forEach(x=>b.delete(col('produits').doc(x.id)));
+    galerieDe(p).forEach(k=>{if(k!==id){b.delete(col('photos').doc(k));delete photosCache[k]}});
+    if(S.vignettes[id]||galerieDe(p).length){b.delete(col('photos').doc(id));b.delete(col('vignettes').doc(id));delete photosCache[id]}
     b.set(col('mouvements').doc(),{ts:Date.now(),date:today(),ref:id,nom:nomComplet(p),type:'SUPPRESSION',qte:0,
       vendeur:S.vendeur?S.vendeur.nom:'',com:'Fiche supprim\u00e9e'});
     await suivre(b.commit());
     if(inv&&inv.comptes&&inv.comptes[id]!==undefined){delete inv.comptes[id];invPousser({comptes:{[id]:FV().delete()}})}
-    S.produits=S.produits.filter(x=>x.id!==id);
+    S.produits=S.produits.filter(x=>x.id!==id&&x.modele!==id);
     fermer();toast('\u00ab '+nomComplet(p)+' \u00bb supprim\u00e9','ok');vueStock();
   }catch(e){
     if(b0){b0.disabled=false;b0.textContent='Supprimer'}
@@ -2393,14 +2828,14 @@ function codeBarreDefaut(libelle,cat,saufId){return cat&&codeBarreUtilise(libell
 let jumCache={l:null,n:-1,m:null};
 function aJumeau(p){
   if(jumCache.l!==S.produits||jumCache.n!==S.produits.length){
-    const m={};S.produits.forEach(x=>{if(x.actif===false)return;const k=cleNom(x.nom)+'|'+cleNom(x.marque||'');m[k]=(m[k]||0)+1});
+    const m={};S.produits.forEach(x=>{if(x.actif===false||estDecl(x))return;const k=cleNom(x.nom)+'|'+cleNom(x.marque||'');m[k]=(m[k]||0)+1});
     jumCache={l:S.produits,n:S.produits.length,m};
   }
   return p.actif!==false&&(jumCache.m[cleNom(p.nom)+'|'+cleNom(p.marque||'')]||0)>1;
 }
 function mqTuile(p){const t=[p.marque,aJumeau(p)?p.cat:''].filter(Boolean).join(' \u00b7 ');return t?`<span class="mq">${esc(t)}</span>`:''}
 function groupesDoublons(){
-  const m={};S.produits.forEach(p=>{const k=cleProd(p);(m[k]=m[k]||[]).push(p)});
+  const m={};S.produits.forEach(p=>{if(estDecl(p)||estModele(p))return;const k=cleProd(p);(m[k]=m[k]||[]).push(p)});
   // un groupe n'est un doublon que s'il reste au moins deux fiches actives
   return Object.values(m).filter(g=>g.filter(p=>p.actif!==false).length>1);
 }
@@ -2418,7 +2853,7 @@ function vueDoublons(){
    <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Fermer</button></div>`,'lg');
 }
 async function fusionner(cle,gardeId){
-  const g=S.produits.filter(p=>cleProd(p).replace(/'/g,'')===cle);
+  const g=S.produits.filter(p=>!estDecl(p)&&!estModele(p)&&cleProd(p).replace(/'/g,'')===cle);
   const garde=g.find(p=>p.id===gardeId);if(!garde)return;
   const autres=g.filter(p=>p.id!==gardeId&&p.actif!==false);
   const stock=g.filter(p=>p.actif!==false).reduce((s,p)=>s+(+p.stock||0),0);
@@ -2474,8 +2909,8 @@ function proposerEtiquettes(id,qte){
 
 function listeEtq(){
   const q=(($('#eq')||{}).value||'').toLowerCase();
-  $('#elist').innerHTML=S.produits.filter(p=>p.actif!==false&&(!q||p.nom.toLowerCase().includes(q)))
-    .sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).slice(0,200)
+  $('#elist').innerHTML=S.produits.filter(p=>p.actif!==false&&!estModele(p)&&(!q||(p.nom+' '+libDecl(p)).toLowerCase().includes(q)))
+    .sort(triProd).slice(0,200)
     .map(p=>`<div class="ligne ligne-etq"><label class="etq-nom">
       <input type="checkbox" class="ecb" value="${p.id}" style="width:auto"> <b>${esc(nomComplet(p))}</b></label>
       <span class="muted etq-prix">${eur(p.pv)}</span>
@@ -2501,14 +2936,14 @@ function imprimerEtiquettes(){
 let stockOuvert={neg:false,appro:false,mvt:false};
 function vueStock(partiel){
   const admin=S.role==='admin';
-  const actifs=S.produits.filter(p=>p.actif!==false);
-  const alertes=actifs.filter(p=>!estPack(p)&&+p.seuil>0&&(+p.stock||0)<=+p.seuil).sort((a,b)=>(+a.stock||0)-(+b.stock||0));
+  const actifs=S.produits.filter(p=>p.actif!==false&&!estDecl(p));
+  const alertes=S.produits.filter(p=>p.actif!==false&&!estPack(p)&&!estModele(p)&&+p.seuil>0&&(+p.stock||0)<=+p.seuil).sort((a,b)=>(+a.stock||0)-(+b.stock||0));
   const valeur=S.produits.reduce((s,p)=>s+(estPack(p)?0:Math.max(0,+p.stock||0)*(+p.pa||0)),0);
-  const negs=S.produits.filter(p=>!estPack(p)&&(+p.stock||0)<0).sort((a,b)=>(+a.stock||0)-(+b.stock||0));
+  const negs=S.produits.filter(p=>!estPack(p)&&p.actif!==false&&(+p.stock||0)<0).sort((a,b)=>(+a.stock||0)-(+b.stock||0));
   const dbl=groupesDoublons().length;
   const q=pq.trim().toLowerCase();
   const filtre=p=>!q||(p.nom+' '+(p.marque||'')+' '+(p.cat||'')).toLowerCase().includes(q);
-  const groupes=categoriesProduits().map(c=>({c,l:S.produits.filter(p=>(p.cat||'')===c&&filtre(p))
+  const groupes=categoriesProduits().map(c=>({c,l:S.produits.filter(p=>!estDecl(p)&&(p.cat||'')===c&&filtre(p))
     .sort((a,b)=>a.nom.localeCompare(b.nom,'fr')||(a.marque||'').localeCompare(b.marque||'','fr'))})).filter(g=>g.l.length);
   const replie=(cle,titre,couleur,corps)=>`<div class="card"${couleur?` style="border-left:4px solid ${couleur}"`:''}>
      <div class="repli-hd" onclick="stockOuvert.${cle}=!stockOuvert.${cle};vueStock()">
@@ -2560,7 +2995,7 @@ function vueStock(partiel){
    ${dbl&&admin?`<div class="card" style="background:#FDECEA;box-shadow:none"><b style="color:var(--rouge)">${dbl} doublon(s)</b> dans le catalogue.
      <button class="btn ghost sm" style="margin-left:8px" onclick="vueDoublons()">D\u00e9tecter et fusionner</button></div>`:''}
    <div class="card">
-    <div class="repli-hd" style="cursor:default"><h3>Produits</h3><span class="muted">${actifs.length} \u00b7 ${S.produits.filter(p=>!p.pv).length} sans prix</span></div>
+    <div class="repli-hd" style="cursor:default"><h3>Produits</h3><span class="muted">${actifs.length} \u00b7 ${S.produits.filter(p=>!p.pv&&!estDecl(p)).length} sans prix</span></div>
     <div class="replis-outils" style="margin-top:10px"><button class="btn ghost sm" onclick="toutesCatsProduits(true)">Tout d\u00e9plier</button>
       <button class="btn ghost sm" onclick="toutesCatsProduits(false)">Tout replier</button></div>
     ${listeGroupes()}
@@ -2581,6 +3016,7 @@ function majStock(s,avant){
     return a&&['cat','nom','marque','actif'].every(k=>a[k]===n[k])&&estPack(a)===estPack(n)
       &&!a.pv===!n.pv&&((+a.stock||0)<0)===((+n.stock||0)<0)});
   if(!simple||!$('#stk-kpis'))return redessinerVue();
+  ch.forEach(c=>{const x=prodParId(c.doc.id);if(x&&x.modele)ids.add(x.modele)});
   S.produits.forEach(p=>{if(estPack(p)&&p.pack.some(c=>ids.has(c.ref)))ids.add(p.id)});
   ids.forEach(id=>{const p=prodParId(id);if(p)document.querySelectorAll(`#vue tr[data-id="${id}"]`).forEach(tr=>tr.outerHTML=ligneProduit(p))});
   const r=vueStock(true);
@@ -2622,7 +3058,7 @@ function mouvementStock(type,garde){
      <label class="field"><span>Prix de vente</span><input type="number" id="cpv" step="0.5" min="0"></label>
      <button class="btn ghost sm" style="margin:-4px 0 12px" onclick="modeCreationMvt(false)">\u2190 Choisir un produit existant</button></div>`:''}
    <div id="minfo"></div>
-   <label class="field"><span>${entree?'Quantit\u00e9 re\u00e7ue':'Stock r\u00e9el compt\u00e9'}</span>
+   <label class="field" id="wmq"><span>${entree?'Quantit\u00e9 re\u00e7ue':'Stock r\u00e9el compt\u00e9'}</span>
      <input type="number" id="mq" step="1" oninput="apercuPMP()"></label>
    ${entree?`<label class="field"><span>Prix d\u2019achat de ce lot</span>
      <input type="number" id="mpa" step="0.5" oninput="apercuPMP()"></label>
@@ -2638,7 +3074,7 @@ function mouvementStock(type,garde){
 }
 function majProduitsCat(){
   const c=($('#mcat')||{}).value||'',s=$('#mp');if(!s)return;
-  const l=S.produits.filter(p=>p.actif!==false&&!estPack(p)&&(!c||p.cat===c)).sort((a,b)=>nomComplet(a).localeCompare(nomComplet(b),'fr'));
+  const l=S.produits.filter(p=>p.actif!==false&&!estPack(p)&&!estDecl(p)&&(!c||p.cat===c)).sort((a,b)=>nomComplet(a).localeCompare(nomComplet(b),'fr'));
   s.innerHTML='<option value="">\u2014 choisir \u2014</option>'+l.map(p=>`<option value="${p.id}">${esc(nomComplet(p))}</option>`).join('');
   const z=$('#minfo');
   if(z)z.innerHTML=c&&!l.length?`<div class="card" style="background:var(--or-pale);box-shadow:none;padding:10px 12px;margin-bottom:12px">
@@ -2648,15 +3084,27 @@ function majProduitsCat(){
 function infoProduitMvt(){
   const id=($('#mp')||{}).value,z=$('#minfo');if(!z)return;
   const p=S.produits.find(x=>x.id===id);
+  const wq=$('#wmq');if(wq)wq.classList.toggle('hidden',estModele(p));
   if(!p){apercuPMP();return}
+  if(estModele(p)){
+    z.innerHTML=htmlGrilleMvt(p);
+    const pa=$('#mpa');if(pa&&!pa.value)pa.value=p.pa||0;
+    apercuPMP();return;
+  }
   z.innerHTML=`<div class="card" style="background:var(--creme2);box-shadow:none;padding:10px 12px;margin-bottom:12px">
     Stock actuel <b>${nb(p.stock||0)}</b> \u00b7 prix d\u2019achat ${eur(p.pa)}${p.dateEntree?' \u00b7 derni\u00e8re entr\u00e9e le '+dateFr(p.dateEntree):''}</div>`;
   const pa=$('#mpa');if(pa&&!pa.value)pa.value=p.pa||0;
   apercuPMP();
 }
 function apercuPMP(){
-  const z=$('#mpmp');if(!z)return;
   const p=S.produits.find(x=>x.id===($('#mp')||{}).value);
+  if(estModele(p)){
+    const t=$('#mvtot'),q=[...document.querySelectorAll('.mvq')].filter(i=>i.value.trim()!=='');
+    const n=q.reduce((s,i)=>s+Math.max(0,Math.round(+i.value||0)),0);
+    if(t)t.innerHTML=mvtType==='ENTREE'?(n?'<b>'+nb(n)+'</b> article'+(n>1?'s':'')+' re\u00e7u'+(n>1?'s':''):''):(q.length?q.length+' case'+(q.length>1?'s':'')+' compt\u00e9e'+(q.length>1?'s':''):'');
+    const z0=$('#mpmp');if(z0)z0.innerHTML='';return;
+  }
+  const z=$('#mpmp');if(!z)return;
   const q=+($('#mq')||{}).value||0,lot=+($('#mpa')||{}).value||0;
   if(!p||q<=0||lot<=0){z.innerHTML='';return}
   const st=Math.max(0,+p.stock||0),ancien=+p.pa||0;
@@ -2679,7 +3127,7 @@ async function creerViaEntree(suivant){
   const nom=majuscule(($('#cn')||{}).value||'');if(!nom)return toast('Nom du produit obligatoire','ko');
   const sm=$('#cmq').value,marque=canonMarque(sm==='__new'?majuscule(($('#cmqn')||{}).value||''):sm);
   const q=Math.round(+$('#mq').value);if(isNaN(q)||q<0)return toast('Quantit\u00e9 manquante','ko');
-  const ex=S.produits.find(p=>memeFiche(p,nom,marque,cat));
+  const ex=S.produits.find(p=>!estDecl(p)&&memeFiche(p,nom,marque,cat));
   if(ex)return toast('\u00ab '+nomComplet(ex)+' \u00bb existe d\u00e9j\u00e0 en '+cat+' \u2014 choisis-le dans la liste','ko');
   const lot=+($('#mpa')||{}).value||0,pv=+$('#cpv').value||0,com=$('#mc').value.trim();
   const libelle=nom+(marque?' '+marque:''),id=idNouvelleFiche(libelle,cat);
@@ -2703,6 +3151,7 @@ async function validerMouvement(type,suivant){
   const id=($('#mp')||{}).value,q=+$('#mq').value;
   const p=S.produits.find(x=>x.id===id);
   if(!p)return toast('Choisis un produit','ko');
+  if(estModele(p))return validerMouvementModele(p,type,suivant);
   if(isNaN(q))return toast('Quantit\u00e9 manquante','ko');
   const entree=type==='ENTREE';
   const delta=entree?q:q-(+p.stock||0);
@@ -2827,7 +3276,7 @@ function invPlanifier(id){
     invPousser(v===undefined||v===''?{comptes:{[id]:FV().delete()}}:{debut:inv.debut||Date.now(),comptes:{[id]:v}});
   },500);
 }
-function invProduits(){return S.produits.filter(p=>p.actif!==false&&!estPack(p))}
+function invProduits(){return S.produits.filter(p=>p.actif!==false&&!estPack(p)&&!estModele(p))}
 function invNbComptes(l){return (l||invProduits()).filter(p=>inv.comptes[p.id]!==undefined&&inv.comptes[p.id]!=='').length}
 function ouvrirInventaire(){
   if(invEnCours()){
@@ -2865,10 +3314,10 @@ function vueInventaire(){
   invActif=true;
   const q=invQ.trim().toLowerCase();
   const tous=invProduits();
-  const filtre=p=>!q||(p.nom+' '+(p.marque||'')).toLowerCase().includes(q);
-  const visibles=S.produits.filter(p=>p.actif!==false);
+  const filtre=p=>!q||(p.nom+' '+(p.marque||'')+' '+libDecl(p)).toLowerCase().includes(q);
+  const visibles=S.produits.filter(p=>p.actif!==false&&!estModele(p));
   const groupes=categoriesProduits().map(c=>({c,tous:tous.filter(p=>(p.cat||'')===c),aff:visibles.filter(p=>(p.cat||'')===c)}))
-    .map(g=>({...g,l:g.aff.filter(filtre).sort((a,b)=>a.nom.localeCompare(b.nom,'fr')||(a.marque||'').localeCompare(b.marque||'','fr'))})).filter(g=>g.l.length);
+    .map(g=>({...g,l:g.aff.filter(filtre).sort(triProd)})).filter(g=>g.l.length);
   $('#vue').innerHTML=`<div class="page">
    <div class="card">
      <div class="repli-hd" style="cursor:default"><h3>Inventaire</h3>
@@ -2899,7 +3348,7 @@ function vueInventaire(){
                <span class="inv-lb inv-via"><span>Compt\u00e9</span><span class="via">via ${p.pack.length>1?'ses produits':esc((prodParId(p.pack[0].ref)||{nom:'?'}).nom)}</span></span>
                <span class="inv-ec"></span></div></div>`;
            return `<div class="inv-row">
-             <div class="info"><div class="nom">${esc(p.nom)}${p.marque?` <span class="mq-l">${esc(p.marque)}</span>`:''}${inv.nouveaux.includes(p.id)?' <span class="pill esp">nouveau</span>':''}</div>
+             <div class="info"><div class="nom">${esc(p.nom)}${p.marque?` <span class="mq-l">${esc(p.marque)}</span>`:''}${htmlDecl(p)}${inv.nouveaux.includes(p.id)?' <span class="pill esp">nouveau</span>':''}</div>
                <div class="det">th\u00e9orique ${nb(p.stock||0)}${(inv.auto||[]).includes(p.id)?' \u00b7 <span class="pill">quantit\u00e9 saisie en stock</span>':''}</div></div>
              <div class="inv-champs">
                <label class="inv-lb"><span>PA</span><input type="number" class="inv-px ${pr.pa!==undefined?'modif':''}" data-id="${p.id}" data-k="pa" step="0.5" value="${pa}" ${ro}></label>
@@ -2965,7 +3414,7 @@ async function creerAbsent(){
   if(!cat)return toast('Cat\u00e9gorie obligatoire','ko');
   if(!nom)return toast('Nom obligatoire','ko');
   const libelle=nom+(marque?' '+marque:''),id=idNouvelleFiche(libelle,cat);
-  const ex=S.produits.find(p=>memeFiche(p,nom,marque,cat));
+  const ex=S.produits.find(p=>!estDecl(p)&&memeFiche(p,nom,marque,cat));
   if(ex)return toast('\u00ab '+nomComplet(ex)+' \u00bb existe d\u00e9j\u00e0 en '+cat+' \u2014 cherche-le dans la liste','ko');
   const d={nom,cat,marque,famille:nom,type:'famille',pa:+$('#fapa').value||0,pv:+$('#fapv').value||0,
     stock:0,seuil:3,actif:true,favori:false,codeBarre:codeBarreDefaut(libelle,cat),dateEntree:today(),maj:Date.now(),origine:'inventaire'};
@@ -3067,7 +3516,10 @@ async function enregistrerInventaire(zero){
   const libelle='Inventaire du '+dateFr(today());
   try{
     let b=db.batch(),k=0;
-    const prixMap={};if(invAdmin())r.prix.forEach(x=>prixMap[x.p.id]=x.m);
+    const prixMap={};if(invAdmin())r.prix.forEach(x=>{
+      const m=Object.assign({},x.m),md=estDecl(x.p)&&prodParId(x.p.modele);
+      if(md&&m.pv!==undefined)m.pvPerso=Math.abs(m.pv-(+md.pv||0))>0.001; // prix propre \u00e0 cette taille / couleur
+      prixMap[x.p.id]=m});
     for(const x of r.ecarts){
       const maj=Object.assign({stock:x.compte},prixMap[x.p.id]||{});delete prixMap[x.p.id];
       b.update(col('produits').doc(x.p.id),maj);
@@ -3481,7 +3933,7 @@ function construirePlanCorrections(rows){
     const nouveau=String(r['Nom corrig\u00e9']||r['Nom corrige']||'').trim();
     const catNouv=String(r['Cat\u00e9gorie corrig\u00e9e']||r['Categorie corrigee']||'').trim();
     if(!actuel||(!nouveau&&!catNouv))return;
-    const p=S.produits.find(x=>x.actif!==false&&x.nom.toLowerCase()===actuel.toLowerCase());
+    const p=S.produits.find(x=>x.actif!==false&&!estDecl(x)&&x.nom.toLowerCase()===actuel.toLowerCase());
     if(!p){inconnus.push(actuel);return}
     const sp=CORRECTIONS_SPECIALES[actuel.toLowerCase()];
     let nom=majuscule(sp?sp.nom:(nouveau||p.nom));
@@ -3497,7 +3949,7 @@ function construirePlanCorrections(rows){
   });
   // produits d\u00e9j\u00e0 nomm\u00e9s comme une cible : ils rejoignent le groupe
   Object.values(cible).forEach(g=>{
-    S.produits.filter(p=>p.actif!==false&&!g.membres.includes(p)
+    S.produits.filter(p=>p.actif!==false&&!estDecl(p)&&!estModele(p)&&!g.membres.includes(p)
       &&cleNom(p.nom)===cleNom(g.nom)&&cleMq(p.marque)===cleMq(g.marque)&&cleNom(p.cat||'')===cleNom(g.cat))
       .forEach(p=>g.membres.push(p));
   });
@@ -3658,7 +4110,7 @@ async function basculerProduction(){
 let marquesOuvertes=false;
 function carteMarques(){
   const l=listeMarques().sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}));
-  const nbDe=m=>S.produits.filter(p=>cleMq(p.marque)===cleMq(m)).length;
+  const nbDe=m=>S.produits.filter(p=>!estDecl(p)&&cleMq(p.marque)===cleMq(m)).length;
   const dec=propositionsDecoupage().length;
   return `<div class="card"><div class="repli-hd" onclick="marquesOuvertes=!marquesOuvertes;vueOptions()">
      <h3>Marques (${l.length})</h3><span class="fleche-panier" style="display:inline-flex">${marquesOuvertes?'\u25B2':'\u25BC'}</span></div>
@@ -3726,7 +4178,7 @@ function propositionsDecoupage(){
   const variantes=[...marques.map(m=>[cleMq(m),m]),...Object.entries(ALIAS_MARQUES).filter(([k])=>k.length>2)]
     .sort((a,b)=>b[0].length-a[0].length);
   const out=[];
-  S.produits.filter(p=>p.actif!==false&&!p.marque).forEach(p=>{
+  S.produits.filter(p=>p.actif!==false&&!p.marque&&!estDecl(p)).forEach(p=>{
     const toks=cleMq(p.nom).split(' ');
     for(const [v,canon] of variantes){
       const vt=v.split(' ');
@@ -3783,6 +4235,7 @@ function vueOptions(){
      ${admin?'':'<p class="muted" style="margin-top:8px">Modification r\u00e9serv\u00e9e \u00e0 l\u2019appareil administrateur.</p>'}</div>`:''}</div>
 
    ${admin?carteMarques():''}
+   ${admin?carteGrilles():''}
 
    ${admin?`<div class="card"><h3>Objectifs de chiffre d\u2019affaires</h3>
      <div class="semnav">
@@ -4203,7 +4656,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.21.0';
+const APP_VERSION='2.22.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
