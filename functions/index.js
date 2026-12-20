@@ -86,3 +86,6 @@ exports.notifierEssai = onDocumentWritten({document: 'boutiques/{b}/abonnes/{id}
     info: {t: 'Notifications activées', c: 'Ceci est une notification d’essai'},
   });
 });
+
+/* Shopify : lecture du catalogue pour l'import dans la caisse (étape 2, lecture seule) */
+Object.assign(exports, require('./shopify'));

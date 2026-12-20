@@ -641,6 +641,25 @@ tr.neg td{background:#FDECEA}
 .vt-gwrap{overflow-x:auto;margin:2px -4px 0}
 table.vt-grille{width:100%;border-collapse:separate;border-spacing:4px;font-size:14px}
 table.vt-grille th{font-size:12px;color:var(--gris);font-weight:600;text-align:center;text-transform:none;letter-spacing:0;border:none;padding:2px}
+.imp-f{margin-bottom:8px}
+.imp-f button small{font-weight:500;color:var(--gris);margin-left:3px}
+.imp-l{max-height:52vh;overflow-y:auto;border:1px solid var(--gris-clair);border-radius:12px}
+.imp-r{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--gris-clair)}
+.imp-r:last-child{border-bottom:0}
+.imp-r.off{opacity:.55}
+.imp-c input{width:20px;height:20px;margin-top:2px}
+.imp-n{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.imp-n .muted{font-size:12.5px}
+.imp-n .pill{font-size:11px}
+.imp-a{font-size:12.5px;color:#a0581b}
+.imp-s{display:flex;flex-direction:column;gap:6px;flex:0 0 210px}
+.imp-s select{font-size:13px;padding:6px 8px;min-height:0}
+.imp-s select.manque{border-color:#d08a3a;background:#fff6ea}
+.imp-ph{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px}
+.imp-ph input{width:auto}
+.imp-bar{height:10px;border-radius:6px;background:var(--gris-clair);overflow:hidden}
+.imp-bar span{display:block;height:100%;background:var(--or)}
+@media(max-width:700px){.imp-r{flex-wrap:wrap}.imp-s{flex:1 1 100%}}
 .modal.fiche-l{max-width:720px}
 table.vt-grille th.c{text-align:left;white-space:nowrap}
 table.vt-grille td{background:#fff;border:1.5px solid var(--gris-clair);border-radius:9px;text-align:center;padding:6px 2px;font-weight:700;min-width:46px}
@@ -685,6 +704,7 @@ table.vt-grille input.px{font-size:13px;font-weight:600;padding:5px 2px;color:va
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-functions-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 <script>
 const CATALOGUE_INIT=[{"nom": "3guel", "cat": "Accessoires", "famille": "3guel", "type": "famille", "pa": 0.0, "pv": 0.0}, {"nom": "Adam clock", "cat": "Accessoires", "famille": "Adam clock", "type": "famille", "pa": 15.0, "pv": 30.0}, {"nom": "Babouche", "cat": "Accessoires", "famille": "Babouche", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Bague", "cat": "Accessoires", "famille": "Bague", "type": "famille", "pa": 5.0, "pv": 15.0}, {"nom": "Bandeau", "cat": "Accessoires", "famille": "Bandeau", "type": "famille", "pa": 1.0, "pv": 3.0}, {"nom": "Boite de siwak", "cat": "Accessoires", "famille": "Boite de siwak", "type": "famille", "pa": 5.0, "pv": 15.0}, {"nom": "Boite siwak", "cat": "Accessoires", "famille": "Boite siwak", "type": "famille", "pa": 5.0, "pv": 15.0}, {"nom": "Bonnet", "cat": "Accessoires", "famille": "Bonnet", "type": "famille", "pa": 1.0, "pv": 3.0}, {"nom": "Bouton de manchette", "cat": "Accessoires", "famille": "Bouton de manchette", "type": "famille", "pa": 6.0, "pv": 12.0}, {"nom": "Boîte cadeau", "cat": "Accessoires", "famille": "Boîte cadeau", "type": "famille", "pa": 2.0, "pv": 5.0}, {"nom": "Cape caftan", "cat": "Accessoires", "famille": "Cape caftan", "type": "famille", "pa": 40.0, "pv": 40.0}, {"nom": "Ceinture ihram", "cat": "Accessoires", "famille": "Ceinture ihram", "type": "famille", "pa": 4.5, "pv": 10.0}, {"nom": "Chechya", "cat": "Accessoires", "famille": "Chechya", "type": "famille", "pa": 3.5, "pv": 7.5}, {"nom": "Chechya turque", "cat": "Accessoires", "famille": "Chechya turque", "type": "famille", "pa": 2.2, "pv": 5.0}, {"nom": "Coffret", "cat": "Accessoires", "famille": "Coffret", "type": "famille", "pa": 0.0, "pv": 0.0}, {"nom": "Coffret bb", "cat": "Accessoires", "famille": "Coffret bb", "type": "famille", "pa": 19.0, "pv": 39.0}, {"nom": "Coffret blueberry", "cat": "Accessoires", "famille": "Coffret blueberry", "type": "famille", "pa": 19.0, "pv": 39.0}, {"nom": "Echarpe palestine", "cat": "Accessoires", "famille": "Echarpe palestine", "type": "famille", "pa": 3.0, "pv": 6.0}, {"nom": "Foulard", "cat": "Accessoires", "famille": "Foulard", "type": "famille", "pa": 4.5, "pv": 10.0}, {"nom": "Gant", "cat": "Accessoires", "famille": "Gant", "type": "famille", "pa": 1.0, "pv": 3.0}, {"nom": "Hijab", "cat": "Accessoires", "famille": "Hijab", "type": "famille", "pa": 4.5, "pv": 10.0}, {"nom": "Hijima", "cat": "Accessoires", "famille": "Hijima", "type": "famille", "pa": 5.5, "pv": 10.0}, {"nom": "Mou3lam", "cat": "Accessoires", "famille": "Mou3lam", "type": "famille", "pa": 8.0, "pv": 16.0}, {"nom": "Pc grand", "cat": "Accessoires", "famille": "Pc grand", "type": "famille", "pa": 22.5, "pv": 49.0}, {"nom": "Pc moyen", "cat": "Accessoires", "famille": "Pc moyen", "type": "famille", "pa": 5.0, "pv": 12.5}, {"nom": "Pc petit", "cat": "Accessoires", "famille": "Pc petit", "type": "famille", "pa": 6.0, "pv": 15.0}, {"nom": "Peluche hamza", "cat": "Accessoires", "famille": "Peluche hamza", "type": "famille", "pa": 17.5, "pv": 30.0}, {"nom": "Porte coran", "cat": "Accessoires", "famille": "Porte coran", "type": "famille", "pa": 22.5, "pv": 49.0}, {"nom": "Porte coran grand", "cat": "Accessoires", "famille": "Porte coran grand", "type": "famille", "pa": 22.5, "pv": 49.0}, {"nom": "Porte coran moyen", "cat": "Accessoires", "famille": "Porte coran moyen", "type": "famille", "pa": 5.0, "pv": 12.5}, {"nom": "Porte coran petit", "cat": "Accessoires", "famille": "Porte coran petit", "type": "famille", "pa": 6.0, "pv": 15.0}, {"nom": "Porte siwak", "cat": "Accessoires", "famille": "Porte siwak", "type": "famille", "pa": 0.5, "pv": 1.0}, {"nom": "Siwak", "cat": "Accessoires", "famille": "Siwak", "type": "famille", "pa": 0.31, "pv": 1.0}, {"nom": "Tapis", "cat": "Accessoires", "famille": "Tapis", "type": "famille", "pa": 2.5, "pv": 8.0}, {"nom": "Tapis avec dossier", "cat": "Accessoires", "famille": "Tapis avec dossier", "type": "famille", "pa": 12.5, "pv": 25.0}, {"nom": "Tapis de voyage", "cat": "Accessoires", "famille": "Tapis de voyage", "type": "famille", "pa": 1.5, "pv": 4.0}, {"nom": "Tapis dos", "cat": "Accessoires", "famille": "Tapis dos", "type": "famille", "pa": 12.5, "pv": 25.0}, {"nom": "Tapis voy", "cat": "Accessoires", "famille": "Tapis voy", "type": "famille", "pa": 1.5, "pv": 4.0}, {"nom": "Tapis éducatif (prayer mat )", "cat": "Accessoires", "famille": "Tapis éducatif (prayer mat )", "type": "famille", "pa": 12.5, "pv": 22.5}, {"nom": "Veileuse", "cat": "Accessoires", "famille": "Veileuse", "type": "famille", "pa": 17.5, "pv": 35.0}, {"nom": "Veilleuse", "cat": "Accessoires", "famille": "Veilleuse", "type": "famille", "pa": 17.5, "pv": 35.0}, {"nom": "Voile", "cat": "Accessoires", "famille": "Voile", "type": "famille", "pa": 5.0, "pv": 12.5}, {"nom": "Amelou", "cat": "Alimentaire", "famille": "Amelou", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Bonbon", "cat": "Alimentaire", "famille": "Bonbon", "type": "famille", "pa": 0.9, "pv": 2.0}, {"nom": "Choco dubai", "cat": "Alimentaire", "famille": "Choco dubai", "type": "famille", "pa": 3.5, "pv": 10.0}, {"nom": "Complément alimentaire", "cat": "Alimentaire", "famille": "Complément alimentaire", "type": "famille", "pa": 7.5, "pv": 15.0}, {"nom": "Costus indien", "cat": "Alimentaire", "famille": "Costus indien", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Cristaux de menthe", "cat": "Alimentaire", "famille": "Cristaux de menthe", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Datte", "cat": "Alimentaire", "famille": "Datte", "type": "famille", "pa": 6.5, "pv": 12.5}, {"nom": "Datte hajwa", "cat": "Alimentaire", "famille": "Datte hajwa", "type": "famille", "pa": 6.5, "pv": 12.5}, {"nom": "Datte medjoul", "cat": "Alimentaire", "famille": "Datte medjoul", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Datte sukari", "cat": "Alimentaire", "famille": "Datte sukari", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Dubai choco", "cat": "Alimentaire", "famille": "Dubai choco", "type": "famille", "pa": 3.5, "pv": 10.0}, {"nom": "Eau de zamzam", "cat": "Alimentaire", "famille": "Eau de zamzam", "type": "famille", "pa": 0.0, "pv": 0.0}, {"nom": "Eau de zamzam-grande", "cat": "Alimentaire", "famille": "Eau de zamzam-grande", "type": "famille", "pa": 15.5, "pv": 25.0}, {"nom": "Eau de zamzam-petite", "cat": "Alimentaire", "famille": "Eau de zamzam-petite", "type": "famille", "pa": 1.5, "pv": 3.0}, {"nom": "Huile", "cat": "Alimentaire", "famille": "Huile", "type": "famille", "pa": 3.0, "pv": 6.0}, {"nom": "Huile de nigelle-125 ml", "cat": "Alimentaire", "famille": "Huile", "type": "sousfamille", "pa": 3.0, "pv": 6.0}, {"nom": "Huile de nigelle-25o ml", "cat": "Alimentaire", "famille": "Huile", "type": "sousfamille", "pa": 3.0, "pv": 6.0}, {"nom": "Huile de nigelle-60 ml", "cat": "Alimentaire", "famille": "Huile", "type": "sousfamille", "pa": 3.0, "pv": 6.0}, {"nom": "Kebir", "cat": "Alimentaire", "famille": "Tisane", "type": "sousfamille", "pa": 1.65, "pv": 3.0}, {"nom": "Medjoul", "cat": "Alimentaire", "famille": "Medjoul", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Mellasse de dattes", "cat": "Alimentaire", "famille": "Mellasse de dattes", "type": "famille", "pa": 3.0, "pv": 6.5}, {"nom": "Miel", "cat": "Alimentaire", "famille": "Miel", "type": "famille", "pa": 10.0, "pv": 20.0}, {"nom": "Miel 7", "cat": "Alimentaire", "famille": "Miel 7", "type": "famille", "pa": 23.0, "pv": 35.0}, {"nom": "Miel 7 guérison", "cat": "Alimentaire", "famille": "Miel 7 guérison", "type": "famille", "pa": 23.0, "pv": 35.0}, {"nom": "Miel king kong", "cat": "Alimentaire", "famille": "Miel king kong", "type": "famille", "pa": 10.0, "pv": 20.0}, {"nom": "Miel kk", "cat": "Alimentaire", "famille": "Miel kk", "type": "famille", "pa": 10.0, "pv": 20.0}, {"nom": "Miel rose", "cat": "Alimentaire", "famille": "Miel rose", "type": "famille", "pa": 10.0, "pv": 15.0}, {"nom": "Nigelle gélule", "cat": "Alimentaire", "famille": "Huile", "type": "sousfamille", "pa": 3.0, "pv": 6.0}, {"nom": "Noix de pécan", "cat": "Alimentaire", "famille": "Noix de pécan", "type": "famille", "pa": 3.5, "pv": 7.5}, {"nom": "Shilajit", "cat": "Alimentaire", "famille": "Shilajit", "type": "famille", "pa": 10.0, "pv": 20.0}, {"nom": "Sukari", "cat": "Alimentaire", "famille": "Sukari", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Tablette de chocolat dubai", "cat": "Alimentaire", "famille": "Tablette de chocolat dubai", "type": "famille", "pa": 3.5, "pv": 10.0}, {"nom": "Tablette dubai", "cat": "Alimentaire", "famille": "Tablette dubai", "type": "famille", "pa": 3.5, "pv": 10.0}, {"nom": "Tiba shock", "cat": "Alimentaire", "famille": "Tiba shock", "type": "famille", "pa": 4.18, "pv": 8.5}, {"nom": "Tisane", "cat": "Alimentaire", "famille": "Tisane", "type": "famille", "pa": 1.65, "pv": 3.0}, {"nom": "Tisane ging", "cat": "Alimentaire", "famille": "Tisane ging", "type": "famille", "pa": 1.25, "pv": 3.0}, {"nom": "Tisane gingembre", "cat": "Alimentaire", "famille": "Tisane gingembre", "type": "famille", "pa": 1.25, "pv": 3.0}, {"nom": "Tisane nig", "cat": "Alimentaire", "famille": "Tisane nig", "type": "famille", "pa": 3.0, "pv": 6.0}, {"nom": "Tisane nigelle", "cat": "Alimentaire", "famille": "Tisane nigelle", "type": "famille", "pa": 3.0, "pv": 6.0}, {"nom": "Tisane sen", "cat": "Alimentaire", "famille": "Tisane sen", "type": "famille", "pa": 1.5, "pv": 3.5}, {"nom": "Tisane séné", "cat": "Alimentaire", "famille": "Tisane séné", "type": "famille", "pa": 1.5, "pv": 3.5}, {"nom": "Zamzam", "cat": "Alimentaire", "famille": "Zamzam", "type": "famille", "pa": 0.0, "pv": 0.0}, {"nom": "Zamzam gr", "cat": "Alimentaire", "famille": "Zamzam gr", "type": "famille", "pa": 15.5, "pv": 25.0}, {"nom": "Zamzam pt", "cat": "Alimentaire", "famille": "Zamzam pt", "type": "famille", "pa": 1.5, "pv": 3.0}, {"nom": "Dentifrice", "cat": "Cosmétique", "famille": "Dentifrice", "type": "famille", "pa": 0.9, "pv": 2.5}, {"nom": "Déodorant", "cat": "Cosmétique", "famille": "Déodorant", "type": "famille", "pa": 1.5, "pv": 2.5}, {"nom": "Henne poudre", "cat": "Cosmétique", "famille": "Henne poudre", "type": "famille", "pa": 1.5, "pv": 4.0}, {"nom": "Huile argan", "cat": "Cosmétique", "famille": "Huile argan", "type": "famille", "pa": 5.1, "pv": 10.0}, {"nom": "Huile barbe", "cat": "Cosmétique", "famille": "Huile barbe", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Huile d'argan", "cat": "Cosmétique", "famille": "Huile d'argan", "type": "famille", "pa": 5.1, "pv": 10.0}, {"nom": "Huile à barbe", "cat": "Cosmétique", "famille": "Huile à barbe", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Moule hénne", "cat": "Cosmétique", "famille": "Moule hénne", "type": "famille", "pa": 0.0, "pv": 0.0}, {"nom": "Peigne à barbe", "cat": "Cosmétique", "famille": "Peigne à barbe", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Poudre de nila", "cat": "Cosmétique", "famille": "Poudre de nila", "type": "famille", "pa": 2.0, "pv": 4.0}, {"nom": "Savon beldi", "cat": "Cosmétique", "famille": "Savon beldi", "type": "famille", "pa": 1.25, "pv": 3.0}, {"nom": "Calendrier", "cat": "Livre", "famille": "Calendrier", "type": "famille", "pa": 10.0, "pv": 20.0}, {"nom": "Coran", "cat": "Livre", "famille": "Chechya", "type": "sousfamille", "pa": 3.5, "pv": 7.5}, {"nom": "Livre", "cat": "Livre", "famille": "Livre", "type": "famille", "pa": 18.0, "pv": 30.0}, {"nom": "Quizz", "cat": "Livre", "famille": "Quizz", "type": "famille", "pa": 5.45, "pv": 10.9}, {"nom": "Bakhour", "cat": "Parfum", "famille": "Bakhour", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Brume", "cat": "Parfum", "famille": "Brume", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Camfre", "cat": "Parfum", "famille": "Camfre", "type": "famille", "pa": 0.31, "pv": 1.0}, {"nom": "Charbon", "cat": "Parfum", "famille": "Charbon", "type": "famille", "pa": 3.5, "pv": 5.0}, {"nom": "Coffret el nabil", "cat": "Parfum", "famille": "Coffret el nabil", "type": "famille", "pa": 14.0, "pv": 29.0}, {"nom": "Coffret ph", "cat": "Parfum", "famille": "Coffret ph", "type": "famille", "pa": 18.0, "pv": 39.0}, {"nom": "Coffret phoenix", "cat": "Parfum", "famille": "Coffret phoenix", "type": "famille", "pa": 18.0, "pv": 39.0}, {"nom": "Cp", "cat": "Parfum", "famille": "Cp", "type": "famille", "pa": 10.0, "pv": 25.0}, {"nom": "Cp parfum", "cat": "Parfum", "famille": "Cp parfum", "type": "famille", "pa": 10.0, "pv": 25.0}, {"nom": "El nabil", "cat": "Parfum", "famille": "El nabil", "type": "famille", "pa": 7.5, "pv": 15.0}, {"nom": "El nabil int", "cat": "Parfum", "famille": "El nabil int", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "El nabil intense", "cat": "Parfum", "famille": "El nabil intense", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Encens", "cat": "Parfum", "famille": "Encens", "type": "famille", "pa": 0.87, "pv": 2.5}, {"nom": "Henne cône", "cat": "Parfum", "famille": "Henne cône", "type": "famille", "pa": 1.0, "pv": 3.0}, {"nom": "Musc", "cat": "Parfum", "famille": "El Nabil", "type": "sousfamille", "pa": 7.5, "pv": 15.0}, {"nom": "Musc maison", "cat": "Parfum", "famille": "Adam clock", "type": "sousfamille", "pa": 15.0, "pv": 30.0}, {"nom": "Musc patel", "cat": "Parfum", "famille": "Porte siwak", "type": "sousfamille", "pa": 0.5, "pv": 1.0}, {"nom": "Nabil", "cat": "Parfum", "famille": "Nabil", "type": "famille", "pa": 7.5, "pv": 15.0}, {"nom": "Sent bon voiture", "cat": "Parfum", "famille": "Sent bon voiture", "type": "famille", "pa": 2.5, "pv": 6.0}, {"nom": "Stick", "cat": "Parfum", "famille": "Stick", "type": "famille", "pa": 2.0, "pv": 5.0}, {"nom": "Yara", "cat": "Parfum", "famille": "Yara", "type": "famille", "pa": 13.0, "pv": 25.0}, {"nom": "Bint adam", "cat": "Vêtement enfant", "famille": "Bint adam", "type": "famille", "pa": 18.5, "pv": 39.0}, {"nom": "Body", "cat": "Vêtement enfant", "famille": "Body", "type": "famille", "pa": 5.0, "pv": 15.0}, {"nom": "Body qamis", "cat": "Vêtement enfant", "famille": "Body qamis", "type": "famille", "pa": 5.0, "pv": 15.0}, {"nom": "Djilbeb enfant", "cat": "Vêtement enfant", "famille": "Djilbeb enfant", "type": "famille", "pa": 10.0, "pv": 20.0}, {"nom": "Qamis enf", "cat": "Vêtement enfant", "famille": "Qamis enf", "type": "famille", "pa": 8.5, "pv": 22.5}, {"nom": "Qamis enfant", "cat": "Vêtement enfant", "famille": "Qamis enfant", "type": "famille", "pa": 8.5, "pv": 22.5}, {"nom": "Tahara", "cat": "Vêtement enfant", "famille": "Tahara", "type": "famille", "pa": 10.0, "pv": 40.0}, {"nom": "Tenue tahara", "cat": "Vêtement enfant", "famille": "Tenue tahara", "type": "famille", "pa": 10.0, "pv": 40.0}, {"nom": "Abaya", "cat": "Vêtement femme", "famille": "Abaya", "type": "famille", "pa": 15.0, "pv": 30.0}, {"nom": "Cape dubai", "cat": "Vêtement femme", "famille": "Chechya", "type": "sousfamille", "pa": 3.5, "pv": 7.5}, {"nom": "Djilbab", "cat": "Vêtement femme", "famille": "Djilbab", "type": "famille", "pa": 7.5, "pv": 29.0}, {"nom": "Djilbeb", "cat": "Vêtement femme", "famille": "Djilbeb", "type": "famille", "pa": 7.5, "pv": 29.0}, {"nom": "Dubai", "cat": "Vêtement femme", "famille": "Habaya", "type": "sousfamille", "pa": 15.0, "pv": 30.0}, {"nom": "Habaya", "cat": "Vêtement femme", "famille": "Habaya", "type": "famille", "pa": 15.0, "pv": 30.0}, {"nom": "Jabador", "cat": "Vêtement femme", "famille": "Jabador", "type": "famille", "pa": 26.0, "pv": 70.0}, {"nom": "Jilbab", "cat": "Vêtement femme", "famille": "Jilbab", "type": "famille", "pa": 7.5, "pv": 29.0}, {"nom": "Jilbeb", "cat": "Vêtement femme", "famille": "Jilbeb", "type": "famille", "pa": 7.5, "pv": 29.0}, {"nom": "Jupe", "cat": "Vêtement femme", "famille": "Jupe", "type": "famille", "pa": 6.0, "pv": 12.0}, {"nom": "Khimar", "cat": "Vêtement femme", "famille": "Khimar", "type": "famille", "pa": 7.5, "pv": 17.5}, {"nom": "Kimhar", "cat": "Vêtement femme", "famille": "Kimhar", "type": "famille", "pa": 7.5, "pv": 17.5}, {"nom": "Robe", "cat": "Vêtement femme", "famille": "Robe", "type": "famille", "pa": 22.0, "pv": 49.0}, {"nom": "Robe ch", "cat": "Vêtement femme", "famille": "Robe ch", "type": "famille", "pa": 10.5, "pv": 19.5}, {"nom": "Robe chemise", "cat": "Vêtement femme", "famille": "Robe chemise", "type": "famille", "pa": 10.5, "pv": 19.5}, {"nom": "Robe de prière", "cat": "Vêtement femme", "famille": "Robe de prière", "type": "famille", "pa": 5.0, "pv": 15.0}, {"nom": "Robe pri", "cat": "Vêtement femme", "famille": "Robe pri", "type": "famille", "pa": 5.0, "pv": 15.0}, {"nom": "Sarwal femme", "cat": "Vêtement femme", "famille": "Sarwal femme", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Serwal fem", "cat": "Vêtement femme", "famille": "Serwal fem", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Sittar", "cat": "Vêtement femme", "famille": "Sittar", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Sous -robe", "cat": "Vêtement femme", "famille": "Sous -robe", "type": "famille", "pa": 15.0, "pv": 30.0}, {"nom": "3otra", "cat": "Vêtement homme", "famille": "3otra", "type": "famille", "pa": 5.0, "pv": 10.0}, {"nom": "Bas", "cat": "Vêtement homme", "famille": "Bas", "type": "famille", "pa": 13.0, "pv": 29.0}, {"nom": "Bas pantalon", "cat": "Vêtement homme", "famille": "Bas pantalon", "type": "famille", "pa": 13.0, "pv": 29.0}, {"nom": "Bermuda", "cat": "Vêtement homme", "famille": "Bermuda", "type": "famille", "pa": 22.0, "pv": 45.0}, {"nom": "Bermuda w", "cat": "Vêtement homme", "famille": "Bermuda w", "type": "famille", "pa": 0.0, "pv": 0.0}, {"nom": "Bermuda wassat", "cat": "Vêtement homme", "famille": "Bermuda wassat", "type": "famille", "pa": 0.0, "pv": 0.0}, {"nom": "Caftan", "cat": "Vêtement homme", "famille": "Caftan", "type": "famille", "pa": 40.0, "pv": 110.0}, {"nom": "Djellaba", "cat": "Vêtement homme", "famille": "Djellaba", "type": "famille", "pa": 13.5, "pv": 59.0}, {"nom": "Djellaba premium", "cat": "Vêtement homme", "famille": "Djellaba premium", "type": "famille", "pa": 29.0, "pv": 69.0}, {"nom": "Djellaba veste", "cat": "Vêtement homme", "famille": "Djellaba veste", "type": "famille", "pa": 20.0, "pv": 45.0}, {"nom": "Djellabah", "cat": "Vêtement homme", "famille": "Djellabah", "type": "famille", "pa": 13.5, "pv": 59.0}, {"nom": "Djellabas", "cat": "Vêtement homme", "famille": "Djellabas", "type": "famille", "pa": 13.5, "pv": 59.0}, {"nom": "Ensemble", "cat": "Vêtement homme", "famille": "Ensemble", "type": "famille", "pa": 20.0, "pv": 59.0}, {"nom": "Ensemble + 1", "cat": "Vêtement homme", "famille": "Ensemble + 1", "type": "famille", "pa": 37.5, "pv": 80.0}, {"nom": "Ensemble +1", "cat": "Vêtement homme", "famille": "Ensemble +1", "type": "famille", "pa": 37.5, "pv": 80.0}, {"nom": "Ensemble chemise", "cat": "Vêtement homme", "famille": "Ensemble chemise", "type": "famille", "pa": 22.5, "pv": 55.0}, {"nom": "Gandoura", "cat": "Vêtement homme", "famille": "Gandoura", "type": "famille", "pa": 13.0, "pv": 30.0}, {"nom": "Ihram", "cat": "Vêtement homme", "famille": "Ihram", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Ihram + ceinture ihram", "cat": "Vêtement homme", "famille": "Ihram + ceinture ihram", "type": "famille", "pa": 13.5, "pv": 30.0}, {"nom": "Kamis", "cat": "Vêtement homme", "famille": "Kamis", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Kamis homme", "cat": "Vêtement homme", "famille": "Kamis homme", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Khol", "cat": "Vêtement homme", "famille": "Khol", "type": "famille", "pa": 2.5, "pv": 5.0}, {"nom": "Khouf", "cat": "Vêtement homme", "famille": "Khouf", "type": "famille", "pa": 6.5, "pv": 14.0}, {"nom": "Mc", "cat": "Vêtement homme", "famille": "Qamis homme", "type": "sousfamille", "pa": 9.0, "pv": 25.0}, {"nom": "Pull", "cat": "Vêtement homme", "famille": "Pull", "type": "famille", "pa": 18.5, "pv": 39.9}, {"nom": "Qamis", "cat": "Vêtement homme", "famille": "Qamis", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Qamis homme", "cat": "Vêtement homme", "famille": "Qamis homme", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Qamis pak", "cat": "Vêtement homme", "famille": "Qamis pak", "type": "famille", "pa": 14.0, "pv": 39.0}, {"nom": "Qamis pakis", "cat": "Vêtement homme", "famille": "Qamis pakis", "type": "famille", "pa": 14.0, "pv": 39.0}, {"nom": "Qamis pakistannais", "cat": "Vêtement homme", "famille": "Qamis pakistannais", "type": "famille", "pa": 14.0, "pv": 39.0}, {"nom": "Qamis sene", "cat": "Vêtement homme", "famille": "Qamis sene", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Qamis senegalais", "cat": "Vêtement homme", "famille": "Qamis senegalais", "type": "famille", "pa": 9.0, "pv": 25.0}, {"nom": "Saroual", "cat": "Vêtement homme", "famille": "Saroual", "type": "famille", "pa": 3.5, "pv": 7.5}, {"nom": "Sarwal", "cat": "Vêtement homme", "famille": "Sarwal", "type": "famille", "pa": 3.5, "pv": 7.5}, {"nom": "Sarwal fluide", "cat": "Vêtement homme", "famille": "Sarwal", "type": "sousfamille", "pa": 3.5, "pv": 7.5}, {"nom": "Sarwal timssan", "cat": "Vêtement homme", "famille": "Sarwal", "type": "sousfamille", "pa": 3.5, "pv": 7.5}, {"nom": "Sarwal turque", "cat": "Vêtement homme", "famille": "Sarwal", "type": "sousfamille", "pa": 3.5, "pv": 7.5}, {"nom": "Sarwal wasabit", "cat": "Vêtement homme", "famille": "Sarwal", "type": "sousfamille", "pa": 3.5, "pv": 7.5}, {"nom": "Serwal", "cat": "Vêtement homme", "famille": "Serwal", "type": "famille", "pa": 3.5, "pv": 7.5}, {"nom": "Short", "cat": "Vêtement homme", "famille": "Short", "type": "famille", "pa": 12.5, "pv": 35.0}, {"nom": "Short bain", "cat": "Vêtement homme", "famille": "Short bain", "type": "famille", "pa": 22.0, "pv": 39.9}, {"nom": "Short de bain", "cat": "Vêtement homme", "famille": "Short de bain", "type": "famille", "pa": 22.0, "pv": 39.9}, {"nom": "Sur-qamis", "cat": "Vêtement homme", "famille": "Sur-qamis", "type": "famille", "pa": 18.5, "pv": 39.0}, {"nom": "T shirt", "cat": "Vêtement homme", "famille": "T shirt", "type": "famille", "pa": 9.0, "pv": 25.0}];
@@ -1435,7 +1455,7 @@ function idDecl(pid,t,c,pris){
 }
 function lettres(s,n){return slug(s||'').replace(/-/g,'').toUpperCase().slice(0,n)}
 function codeDecl(nom,marque,t,c,pris){
-  const base=[lettres(nom,10)+(marque?lettres(marque,4):''),lettres(c,8),String(t||'').toUpperCase().replace(/\s+/g,'')].filter(Boolean).join('-');
+  const base=[lettres(nom,10)+(marque?lettres(marque,4):''),lettres(c,8),String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9/.]+/g,'').slice(0,12)].filter(Boolean).join('-');
   let code=base;for(let n=2;codeBarreUtilise(code)||pris.has(cleNom(code));n++)code=base+'-'+n;
   pris.add(cleNom(code));return code;
 }
@@ -1459,9 +1479,12 @@ async function sauverModele(id,d,libelle){
   const paChange=!avant||Math.abs((+avant.pa||0)-d.pa)>0.001,ids=new Set(),codes=new Set(),nouveaux=[],qtes={};
   const b=db.batch(),now=Date.now();
   if(id)b.update(col('produits').doc(id),d);else{d.stock=0;b.set(col('produits').doc(pid),d)}
+  const avantT=avant&&avant.decl?(avant.decl.tailles||[]):[],avantC=avant&&avant.decl?(avant.decl.couleurs||[]).map(c=>c.n):[];
   voulues.forEach(v=>{
     const x=kids.find(k=>(k.taille||'')===v.t&&(k.couleur||'')===v.c);
     const k=cleCase(v.t,v.c),perso=e.prix[k]!==undefined;
+    /* combinaison absente dès l'origine (ex. import Shopify) : on ne la crée que si on lui donne du stock */
+    if(!x&&kids.length&&(!v.t||avantT.includes(v.t))&&(!v.c||avantC.includes(v.c))&&!(Math.round(+e.stockInit[k]||0)>0))return;
     const base={nom:d.nom,cat:d.cat,marque:d.marque,pv:perso?e.prix[k]:d.pv,pvPerso:perso,actif:d.actif,modele:pid,taille:v.t,couleur:v.c,maj:now};
     const q=Math.max(0,Math.round(+e.stockInit[k]||0));
     const entree=(ref,nom)=>{if(!q)return;qtes[ref]=q;b.set(col('mouvements').doc(),{ts:now,date:today(),ref,nom,type:'ENTREE',qte:q,
@@ -1646,6 +1669,225 @@ async function validerMouvementModele(p,type,suivant){
 }
 
 /* ---- Options : grilles de tailles propos\u00e9es dans la fiche produit ---- */
+/* ---- Import des produits Shopify (\u00e9tape 2) : lecture seule c\u00f4t\u00e9 Shopify, aper\u00e7u puis cr\u00e9ation des fiches dans la caisse ---- */
+const TEINTES=[['noir','#1f1f1f'],['blanc cass','#ece6d8'],['blanc','#f4f1ea'],['cr\u00e8me|creme|ivoire|\u00e9cru|ecru','#efe4cc'],['beige|sable|nude','#d9c4a1'],
+  ['taupe','#8b7d6b'],['camel|caramel|cognac','#b5844c'],['marron|chocolat|brun|caf\u00e9','#6b4a33'],['kaki','#6b6a45'],['vert d.eau|menthe','#7fb9a8'],
+  ['vert','#3f6b4a'],['marine|bleu nuit','#22314f'],['bleu ciel|bleu clair|ciel','#8fb6d9'],['jean|denim','#4a6a8f'],['bleu','#3a5f9a'],['anthracite','#3e3e40'],
+  ['gris','#8a8a8a'],['bordeau','#6d1f2b'],['framboise|fuchsia','#b8336a'],['rouge','#b0302e'],['rose|poudr','#e3a6b4'],['brique|rouille|terracotta','#a5523a'],
+  ['jaune|moutarde','#d8b23a'],['orange|abricot|corail|p\u00eache','#e08a4f'],['violet|prune|aubergine|mauve|lilas','#5e3a5e'],['turquoise|canard','#2f8a8a'],['dor','#c9a23f'],['argent','#b9bcc0']];
+function nuance(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(f>0?v+(255-v)*f:v*(1+f)));
+  return '#'+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('')}
+function couleurShopify(nom){
+  const l=cleNom(nom),p=paletteCouleurs([]).find(c=>cleNom(c.n)===l);if(p)return p.c;
+  let best=null;TEINTES.forEach(([m,c])=>{const r=new RegExp(m).exec(l);if(r&&(!best||r.index<best.i))best={i:r.index,c}});
+  if(!best)return '#bbbbbb';
+  return /\bclair|pastel|pale|p\u00e2le/.test(l)&&!/ciel|clair/.test(TEINTES.find(t=>t[1]===best.c)[0])?nuance(best.c,.4):/fonc|sombre|nuit/.test(l)&&best.c!=='#22314f'?nuance(best.c,-.35):best.c;
+}
+const propre=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+function catShopify(p){
+  const t=cleNom(p.type+' '+p.titre),cats=[...new Set(ordreCats().concat(categoriesProduits(),ORDRE_CATS_DEF))].filter(Boolean);
+  const cat=re=>cats.find(c=>re.test(cleNom(c)))||'';
+  if(/enfant|bebe|\bans?\b|fille|garcon/.test(t))return cat(/enfant/)||'';
+  if(/qamis|kamis|thobe|jabador|gandoura|djellaba|serwel|sarwel|sarouel|homme|survetement|bermuda|jogging/.test(t))return cat(/homme/);
+  if(/abaya|robe|jupe|khimar|hijab|jilbab|palazzo|femme|tunique|kimono|niqab|burkini|cape|ensemble satin|jilbeb/.test(t))return cat(/femme/);
+  if(/parfum|musc|oud|eau de/.test(t))return cat(/parfum/);
+  return '';
+}
+/* analyse d'un produit Shopify : tailles, couleurs, cases, rapprochement avec les fiches de la caisse */
+function analyseShopify(p){
+  const a={sid:p.id,titre:propre(p.titre),handle:p.handle,statut:p.statut,alertes:[],photos:p.photos||[]};
+  a.nom=a.titre;a.marque=/^(anaqa shop|sans marque|)$/i.test(propre(p.marque))?'':propre(p.marque);a.vendeur=propre(p.marque);
+  const opts=(p.options||[]).filter(o=>!(o.valeurs.length===1&&/^default title$/i.test(o.valeurs[0])));
+  let iT=opts.findIndex(o=>/taille|size|pointure|^\s*[a\u00e2]ge\b/i.test(o.nom)),iC=opts.findIndex(o=>/couleur|color|coloris|teinte/i.test(o.nom));
+  opts.forEach((o,i)=>{if(i===iT||i===iC)return;
+    if(iC<0){iC=i;a.alertes.push('option \u00ab '+o.nom+' \u00bb prise comme couleur')}
+    else if(iT<0){iT=i;a.alertes.push('option \u00ab '+o.nom+' \u00bb prise comme taille')}
+    else a.alertes.push('option \u00ab '+o.nom+' \u00bb ignor\u00e9e')});
+  const nomT=iT>=0?opts[iT].nom:null,nomC=iC>=0?opts[iC].nom:null;
+  const canonT={},canonC={};a.tailles=[];a.couleurs=[];
+  if(nomT)opts[iT].valeurs.forEach(v=>{const x=propre(v),k=cleNom(x);if(!canonT[k]){canonT[k]=x;a.tailles.push(x)}});
+  if(nomC)opts[iC].valeurs.forEach(v=>{const x=majuscule(propre(v).replace(/\.+$/,'')),k=cleNom(x);if(!canonC[k]){canonC[k]=x;a.couleurs.push({n:x,c:couleurShopify(x)})}});
+  const val=(v,n)=>{const o=(v.options||[]).find(o=>o.name===n);return o?propre(o.value):''};
+  const cases={};let prix0=0,neg=0,fus=0;
+  (p.variantes||[]).forEach(v=>{
+    const t=nomT?canonT[cleNom(val(v,nomT))]||val(v,nomT):'',c=nomC?canonC[cleNom(majuscule(val(v,nomC).replace(/\.+$/,'')))]||val(v,nomC):'';
+    const k=cleCase(t,c),st=Math.round(+v.stock||0);if(st<0)neg++;
+    if(cases[k]){cases[k].stock+=Math.max(0,st);cases[k].autres.push(v.id);fus++;return}
+    if(!(+v.prix>0))prix0++;
+    cases[k]={t,c,stock:Math.max(0,st),prix:+v.prix||0,cout:+v.cout||0,sku:propre(v.sku),ean:propre(v.ean),vid:v.id,inv:v.inventaire||'',photo:v.photo||'',autres:[]};
+  });
+  a.cases=Object.values(cases);
+  const mode=l=>{const m={};l.forEach(x=>m[x]=(m[x]||0)+1);return +(Object.entries(m).sort((x,y)=>y[1]-x[1])[0]||[0])[0]||0};
+  a.pv=mode(a.cases.map(x=>x.prix).filter(x=>x>0));a.pa=mode(a.cases.map(x=>x.cout).filter(x=>x>0));
+  a.cases.forEach(x=>{if(!(x.prix>0))x.prix=a.pv});
+  a.stock=a.cases.reduce((s,x)=>s+x.stock,0);
+  a.decl=!!(a.tailles.length||a.couleurs.length);
+  if(!a.cases.length)a.alertes.push('aucune variante');
+  if(prix0)a.alertes.push(prix0+' variante'+(prix0>1?'s':'')+' \u00e0 0 \u20ac (prix du produit repris)');
+  if(neg)a.alertes.push(neg+' stock'+(neg>1?'s':'')+' n\u00e9gatif'+(neg>1?'s':'')+' sur Shopify (mis \u00e0 0)');
+  if(fus)a.alertes.push(fus+' variante'+(fus>1?'s':'')+' en double fusionn\u00e9e'+(fus>1?'s':''));
+  const nbPossibles=(a.tailles.length||1)*(a.couleurs.length||1);
+  a.manquantes=a.decl?nbPossibles-a.cases.length:0;
+  if(a.cases.length>200)a.alertes.push('plus de 200 cases');
+  a.cat=catShopify(p);
+  /* rapprochement : d\u00e9j\u00e0 import\u00e9, ou fiche de la caisse au m\u00eame nom */
+  const deja=S.produits.find(x=>x.shopify&&x.shopify.id===p.id&&!x.modele);
+  const n1=cleNom(a.nom),n2=cleNom(a.nom+' '+a.marque);
+  a.candidats=deja?[]:S.produits.filter(x=>!x.modele&&!x.shopify&&x.actif!==false&&(cleNom(x.nom)===n1||cleNom(nomComplet(x))===n2||cleNom(x.nom+' '+(x.marque||''))===n2)).map(x=>x.id);
+  a.deja=deja?deja.id:'';
+  a.action=deja?'ignorer':a.candidats.length?'remplacer:'+a.candidats[0]:p.statut==='ARCHIVED'?'ignorer':'creer';
+  if(deja)a.cat=deja.cat||a.cat;else if(a.candidats.length)a.cat=prodParId(a.candidats[0]).cat||a.cat;
+  return a;
+}
+let impShop=null;
+async function lireCatalogueShopify(){
+  if(window.SHOPIFY_DEMO)return window.SHOPIFY_DEMO();
+  const f=firebase.app().functions('europe-west1').httpsCallable('shopifyCatalogue',{timeout:300000});
+  return (await f({boutique:S.bid})).data;
+}
+async function ouvrirImportShopify(){
+  if(S.role!=='admin')return;
+  modale(`<h2>Importer depuis Shopify</h2><p class="muted">Lecture du catalogue Shopify\u2026 (jusqu\u2019\u00e0 une minute, rien n\u2019est modifi\u00e9 sur Shopify)</p>`);
+  try{
+    const r=await lireCatalogueShopify();
+    impShop={liste:(r.produits||[]).map(analyseShopify),filtre:'tous',photos:true,lu:r.lu||Date.now()};
+    impShop.liste.forEach(a=>a.coche=a.action!=='ignorer');
+    vueImportShopify();
+  }catch(x){
+    modale(`<h2>Importer depuis Shopify</h2><p style="margin-bottom:12px">Lecture impossible : ${esc(x.message||x.code||x)}</p>
+      <p class="muted">V\u00e9rifie que la fonction Shopify est en ligne et que l\u2019app \u00ab Caisse Anaqa \u00bb est install\u00e9e sur la boutique.</p>
+      <div class="modal-ft"><button class="btn" onclick="fermer()">OK</button></div>`);
+  }
+}
+function impVisibles(){
+  const f=impShop.filtre,l=impShop.liste;
+  return l.filter(a=>f==='tous'||(f==='remplacer'&&a.action.startsWith('remplacer'))||(f==='nouveaux'&&a.action==='creer')||(f==='alertes'&&(a.alertes.length||!a.cat))||(f==='ignores'&&a.action==='ignorer'));
+}
+function resumeImp(a){
+  const p=[];if(a.tailles.length)p.push(a.tailles.length+' taille'+(a.tailles.length>1?'s':''));
+  if(a.couleurs.length)p.push(a.couleurs.length+' couleur'+(a.couleurs.length>1?'s':''));
+  if(a.decl)p.push(a.cases.length+' case'+(a.cases.length>1?'s':''));
+  p.push('stock '+nb(a.stock));p.push(eur(a.pv));if(a.photos.length)p.push(a.photos.length+' photo'+(a.photos.length>1?'s':''));
+  return p.join(' \u00b7 ');
+}
+function vueImportShopify(){
+  const l=impShop.liste,vis=impVisibles(),cats=[...new Set(ordreCats().concat(categoriesProduits(),ORDRE_CATS_DEF))].filter(Boolean);
+  const nb_=f=>l.filter(f).length,coches=l.filter(a=>a.coche&&a.action!=='ignorer');
+  const sansCat=coches.filter(a=>!a.cat).length;
+  const chip=(k,t,n)=>`<button type="button" class="${impShop.filtre===k?'on':''}" onclick="impShop.filtre='${k}';vueImportShopify()">${t} <small>${n}</small></button>`;
+  modale(`<h2>Importer depuis Shopify</h2>
+   <p class="muted" style="margin-bottom:10px">${l.length} produits lus sur Shopify. Coche ceux \u00e0 cr\u00e9er dans la caisse avec leurs tailles, couleurs, stock et photos.
+     Une fiche de la caisse au m\u00eame nom peut \u00eatre remplac\u00e9e : elle est alors d\u00e9sactiv\u00e9e (ses ventes restent dans l\u2019historique). Rien n\u2019est modifi\u00e9 sur Shopify.</p>
+   <div class="vt-chips imp-f">${chip('tous','Tous',l.length)}${chip('nouveaux','Nouveaux',nb_(a=>a.action==='creer'))}${chip('remplacer','Remplacent une fiche',nb_(a=>a.action.startsWith('remplacer')))}
+     ${chip('alertes','\u00c0 v\u00e9rifier',nb_(a=>a.alertes.length||!a.cat))}${chip('ignores','Ignor\u00e9s',nb_(a=>a.action==='ignorer'))}</div>
+   <div class="imp-l">${vis.map(a=>{const i=l.indexOf(a),off=a.action==='ignorer';
+     return `<div class="imp-r ${off?'off':''}">
+       <label class="imp-c"><input type="checkbox" ${a.coche&&!off?'checked':''} ${off?'disabled':''} onchange="impShop.liste[${i}].coche=this.checked;vueImportShopify()"></label>
+       <div class="imp-n"><b>${esc(a.nom)}</b>${a.marque?` <span class="muted">\u00b7 ${esc(a.marque)}</span>`:''}${a.statut&&a.statut!=='ACTIVE'?` <span class="pill">${a.statut==='DRAFT'?'brouillon':'archiv\u00e9'}</span>`:''}
+         <div class="muted">${a.couleurs.slice(0,8).map(c=>pastille(c.c)).join('')}${a.couleurs.length>8?'\u2026':''} ${esc(resumeImp(a))}</div>
+         ${a.alertes.length?`<div class="imp-a">\u26A0 ${esc(a.alertes.join(' \u00b7 '))}</div>`:''}
+         ${a.manquantes>0?`<div class="muted" style="font-size:12px">${a.manquantes} combinaison${a.manquantes>1?'s':''} taille/couleur absente${a.manquantes>1?'s':''} sur Shopify : non cr\u00e9\u00e9e${a.manquantes>1?'s':''}</div>`:''}</div>
+       <div class="imp-s">
+         <select aria-label="Cat\u00e9gorie" ${off?'disabled':''} class="${!a.cat&&!off?'manque':''}" onchange="impShop.liste[${i}].cat=this.value;vueImportShopify()"><option value="">Cat\u00e9gorie ?</option>
+           ${cats.map(c=>`<option ${a.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+         <select aria-label="Action" onchange="impShop.liste[${i}].action=this.value;impShop.liste[${i}].coche=this.value!=='ignorer';vueImportShopify()">
+           ${a.deja?`<option value="ignorer" selected>D\u00e9j\u00e0 import\u00e9</option>`:`<option value="creer" ${a.action==='creer'?'selected':''}>Nouvelle fiche</option>
+           ${a.candidats.map(id=>{const x=prodParId(id);return `<option value="remplacer:${id}" ${a.action==='remplacer:'+id?'selected':''}>Remplace \u00ab ${esc(nomComplet(x))} \u00bb${x.cat?' ('+esc(x.cat)+')':''} \u00b7 stock ${nb(x.stock)}</option>`}).join('')}
+           <option value="ignorer" ${a.action==='ignorer'?'selected':''}>Ne pas importer</option>`}</select></div></div>`}).join('')||'<p class="muted" style="padding:14px">Aucun produit ici.</p>'}</div>
+   <label class="imp-ph"><input type="checkbox" ${impShop.photos?'checked':''} onchange="impShop.photos=this.checked"> Importer aussi les photos (16 au plus par produit, plus long)</label>
+   ${sansCat?`<p class="imp-a" style="margin-top:6px">${sansCat} produit${sansCat>1?'s':''} coch\u00e9${sansCat>1?'s':''} sans cat\u00e9gorie : choisis-la (filtre \u00ab \u00c0 v\u00e9rifier \u00bb).</p>`:''}
+   <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button>
+    <button class="btn" ${coches.length&&!sansCat?'':'disabled'} onclick="lancerImportShopify()">Importer ${coches.length} produit${coches.length>1?'s':''}</button></div>`,'fiche-l');
+}
+/* une photo du CDN Shopify -> {img, v} r\u00e9duites comme les photos prises \u00e0 la caisse */
+async function photoShopify(url){
+  let src=null,obj=null;
+  if(window.SHOPIFY_DEMO_IMG)src=await window.SHOPIFY_DEMO_IMG(url);
+  else{
+    try{const r=await fetch(url+(url.includes('?')?'&':'?')+'width=1000');if(!r.ok)throw 0;obj=URL.createObjectURL(await r.blob());src=obj}
+    catch(e){const f=firebase.app().functions('europe-west1').httpsCallable('shopifyImage');src=(await f({boutique:S.bid,url})).data.data}
+  }
+  try{const im=new Image();im.src=src;await im.decode();const img=reduireImage(im,900,180000),v=reduireImage(im,220,20000);return img&&v?{img,v}:null}
+  finally{if(obj)URL.revokeObjectURL(obj)}
+}
+let impStop=false;
+async function lancerImportShopify(){
+  const l=impShop.liste.filter(a=>a.coche&&a.action!=='ignorer'&&a.cases.length);if(!l.length)return;
+  impStop=false;const bilan={fiches:0,cases:0,photos:0,remplacees:[],erreurs:[]};
+  const prog=(i,a)=>modale(`<h2>Import Shopify</h2>
+    <p style="margin-bottom:8px">${i}/${l.length} \u00b7 ${esc(a?a.nom:'')}</p>
+    <div class="imp-bar"><span style="width:${Math.round(i/l.length*100)}%"></span></div>
+    <p class="muted" style="margin-top:8px">Laisse cette page ouverte. ${bilan.fiches} fiche${bilan.fiches>1?'s':''} cr\u00e9\u00e9e${bilan.fiches>1?'s':''}, ${bilan.photos} photo${bilan.photos>1?'s':''}.</p>
+    <div class="modal-ft"><button class="btn ghost" onclick="impStop=true;this.disabled=true;this.textContent='Arr\u00eat apr\u00e8s ce produit\u2026'">Arr\u00eater</button></div>`);
+  for(let i=0;i<l.length&&!impStop;i++){
+    prog(i,l[i]);
+    try{await importerUnShopify(l[i],bilan)}catch(x){bilan.erreurs.push(l[i].nom+' : '+(x.code||x.message||x))}
+  }
+  impShop=null;
+  modale(`<h2>Import termin\u00e9${impStop?' (arr\u00eat\u00e9)':''}</h2>
+    <p style="margin-bottom:8px"><b>${bilan.fiches}</b> produit${bilan.fiches>1?'s':''} cr\u00e9\u00e9${bilan.fiches>1?'s':''} \u00b7 <b>${bilan.cases}</b> case${bilan.cases>1?'s':''} taille/couleur \u00b7 <b>${bilan.photos}</b> photo${bilan.photos>1?'s':''}</p>
+    ${bilan.remplacees.length?`<p class="muted" style="margin-bottom:8px">Fiches remplac\u00e9es (d\u00e9sactiv\u00e9es) : ${esc(bilan.remplacees.join(', '))}</p>`:''}
+    ${bilan.erreurs.length?`<p class="imp-a" style="margin-bottom:8px">\u00c0 refaire : ${esc(bilan.erreurs.join(' \u00b7 '))}</p>`:''}
+    <p class="muted">Le stock vient de Shopify : v\u00e9rifie-le au fil de l\u2019eau avec l\u2019inventaire.</p>
+    <div class="modal-ft"><button class="btn" onclick="fermer();if(S.page==='stock')vueStock()">OK</button></div>`);
+}
+async function importerUnShopify(a,bilan){
+  const now=Date.now(),b=db.batch();
+  const vieux=a.action.startsWith('remplacer:')?prodParId(a.action.slice(10)):null;
+  if(vieux){b.update(col('produits').doc(vieux.id),{actif:false,maj:now,remplacePar:'shopify'});vieux.actif=false;
+    if(estModele(vieux))declsDe(vieux.id).forEach(x=>{if(x.actif!==false){b.update(col('produits').doc(x.id),{actif:false,maj:now});x.actif=false}})}
+  const libelle=a.marque?a.nom+' '+a.marque:a.nom,pid=idNouvelleFiche(libelle,a.cat);
+  const shop={id:a.sid,handle:a.handle||'',visible:a.statut==='ACTIVE',importe:now};
+  const base={nom:a.nom,cat:a.cat,marque:a.marque,pa:a.pa,pv:a.pv,actif:true,favori:false,dateEntree:today(),maj:now,origine:'shopify'};
+  const codes=new Set(),ids=new Set(),nouveaux=[];
+  const code=(x,defaut)=>{for(const c of [x.ean,x.sku])if(c&&!codeBarreUtilise(c)&&!codes.has(cleNom(c))){codes.add(cleNom(c));return c}return defaut()};
+  const mvt=(ref,nom,q,pa)=>{if(q>0)b.set(col('mouvements').doc(),{ts:now,date:today(),ref,nom,type:'ENTREE',qte:q,vendeur:S.vendeur?S.vendeur.nom:'',com:'Import Shopify',...(pa?{paLot:pa,paMoyen:pa}:{})})};
+  if(a.decl){
+    const d=Object.assign({},base,{stock:0,seuil:0,decl:{grille:'',tailles:a.tailles.slice(),couleurs:a.couleurs.map(c=>({n:c.n,c:c.c}))},shopify:shop});
+    b.set(col('produits').doc(pid),d);nouveaux.push(Object.assign({id:pid},d));
+    a.cases.forEach(x=>{
+      const cid=idDecl(pid,x.t,x.c,ids),perso=Math.abs(x.prix-a.pv)>0.001;
+      const c={nom:a.nom,cat:a.cat,marque:a.marque,pa:x.cout||a.pa,pv:x.prix,pvPerso:perso,stock:x.stock,seuil:0,actif:true,favori:false,dateEntree:today(),
+        modele:pid,taille:x.t,couleur:x.c,maj:now,codeBarre:code(x,()=>codeDecl(a.nom,a.marque,x.t,x.c,codes)),
+        shopify:Object.assign({id:x.vid,inv:x.inv},x.autres.length?{autres:x.autres}:{})};
+      b.set(col('produits').doc(cid),c);nouveaux.push(Object.assign({id:cid},c));
+      mvt(cid,nomComplet(Object.assign({},base))+' \u2014 '+libDecl(c),x.stock,c.pa);
+    });
+  }else{
+    const x=a.cases[0];
+    const d=Object.assign({},base,{pa:x.cout||a.pa,pv:x.prix||a.pv,stock:x.stock,seuil:3,codeBarre:code(x,()=>codeBarreDefaut(libelle,a.cat)),
+      shopify:Object.assign({},shop,{variante:x.vid,inv:x.inv})});
+    b.set(col('produits').doc(pid),d);nouveaux.push(Object.assign({id:pid},d));mvt(pid,nomComplet(d),x.stock,d.pa);
+  }
+  await suivre(b.commit());
+  nouveaux.forEach(n=>{if(!prodParId(n.id))S.produits.push(n)});
+  bilan.fiches++;if(a.decl)bilan.cases+=a.cases.length;if(vieux)bilan.remplacees.push(nomComplet(vieux));
+  await ajouterMarqueListe(a.marque);
+  if(!impShop||!impShop.photos||!a.photos.length)return;
+  /* photos : galerie dans l'ordre Shopify, chaque photo de variante rattach\u00e9e \u00e0 sa couleur */
+  const coulDe={};a.cases.forEach(x=>{if(x.photo&&x.c&&!coulDe[x.photo])coulDe[x.photo]=x.c});
+  const keys=[],gc={},pb=db.batch();let vign=null;
+  for(const [i,ph] of a.photos.slice(0,GAL_MAX).entries()){
+    try{const r=await photoShopify(ph.url);if(!r)continue;
+      const k=i?pid+'~s'+i:pid;pb.set(col('photos').doc(k),{img:r.img,maj:now});photosCache[k]=r.img;keys.push(k);if(!vign)vign=r.v;
+      if(coulDe[ph.id])gc[k]=coulDe[ph.id];bilan.photos++;
+    }catch(e){}
+  }
+  if(!keys.length)return;
+  pb.set(col('vignettes').doc(pid),{v:vign,maj:now});
+  const maj={galerie:keys,galerieCoul:gc};
+  if(a.decl){const cs=a.couleurs.map(c=>{const k=keys.find(k=>gc[k]===c.n);return Object.assign({n:c.n,c:c.c},k?{photo:k}:{})});maj['decl.couleurs']=cs;
+    const p=prodParId(pid);if(p)p.decl.couleurs=cs}
+  pb.update(col('produits').doc(pid),maj);
+  const p=prodParId(pid);if(p)Object.assign(p,{galerie:keys,galerieCoul:gc});
+  await suivre(pb.commit());
+}
+function carteShopify(){
+  return `<div class="card"><h3>Shopify</h3>
+    <p class="muted" style="margin-bottom:10px">Cr\u00e9e dans la caisse les produits de la boutique en ligne, avec leurs tailles, couleurs, stock et photos. Tu vois la liste et tu choisis avant que quoi que ce soit soit enregistr\u00e9. Shopify n\u2019est pas modifi\u00e9.</p>
+    <button class="btn" onclick="ouvrirImportShopify()">Importer les produits de Shopify</button></div>`;
+}
+
 let grillesOuvertes=false;
 function carteGrilles(){
   const g=grillesTailles();
@@ -4306,6 +4548,7 @@ function vueOptions(){
 
    ${admin?carteMarques():''}
    ${admin?carteGrilles():''}
+   ${admin?carteShopify():''}
 
    ${admin?`<div class="card"><h3>Objectifs de chiffre d\u2019affaires</h3>
      <div class="semnav">

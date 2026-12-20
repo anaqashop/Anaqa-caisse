@@ -24,3 +24,17 @@ firebase deploy --only functions,firestore:rules
 
 `REGION` (en haut de `index.js`) doit correspondre à l'emplacement de la base Firestore :
 `eur3` -> `europe-west1`, `nam5` -> `us-central1`, sinon la même région que la base.
+
+## Shopify (lecture du catalogue pour l'import dans la caisse)
+
+Dans `shopify.js`, lecture seule, réservé aux comptes admin :
+- `shopifyCatalogue` : produits, options Taille / Couleur, variantes, prix, coût, stock du magasin, photos.
+- `shopifyImage` : renvoie une photo du CDN Shopify si le navigateur ne peut pas la lire directement.
+
+Prérequis : l'app « Caisse Anaqa » (Dev Dashboard Shopify) installée sur la boutique, avec les droits
+`read_products`, `read_inventory`, `read_locations`.
+- Secret : `SHOPIFY_CLIENT_SECRET` (déjà créé dans Secret Manager).
+- Paramètre : `SHOPIFY_CLIENT_ID` (le Client ID de l'app, pas secret). `firebase deploy` le demande
+  la première fois et l'enregistre dans `functions/.env.<projet>`.
+
+Dans la caisse : Options > Shopify > « Importer les produits de Shopify ».
