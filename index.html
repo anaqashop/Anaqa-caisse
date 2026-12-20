@@ -1691,6 +1691,11 @@ const propre=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
 function catShopify(p){
   const t=cleNom(p.type+' '+p.titre),cats=[...new Set(ordreCats().concat(categoriesProduits(),ORDRE_CATS_DEF))].filter(Boolean);
   const cat=re=>cats.find(c=>re.test(cleNom(c)))||'';
+  /* collections Shopify d'abord (Homme, Femme, Enfants\u2026), puis le type et le nom du produit */
+  const col=cleNom((p.collections||[]).join(' | '));
+  if(col){if(/enfant|bebe|fille|garcon/.test(col)&&cat(/enfant/))return cat(/enfant/);
+    const h=/homme/.test(col),f=/femme/.test(col);if(h!==f)return cat(h?/homme/:/femme/);
+    if(/parfum/.test(col)&&cat(/parfum/))return cat(/parfum/);if(/livre/.test(col)&&cat(/livre/))return cat(/livre/)}
   if(/enfant|bebe|\bans?\b|fille|garcon/.test(t))return cat(/enfant/)||'';
   if(/qamis|kamis|thobe|jabador|gandoura|djellaba|serwel|sarwel|sarouel|homme|survetement|bermuda|jogging/.test(t))return cat(/homme/);
   if(/abaya|robe|jupe|khimar|hijab|jilbab|palazzo|femme|tunique|kimono|niqab|burkini|cape|ensemble satin|jilbeb/.test(t))return cat(/femme/);

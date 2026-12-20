@@ -64,11 +64,12 @@ async function verifierAdmin(req) {
 }
 
 const Q_PRODUITS = `query($apres: String) {
-  products(first: 25, after: $apres) {
+  products(first: 20, after: $apres) {
     pageInfo { hasNextPage endCursor }
     nodes {
       id title handle vendor productType status tags
       options { name values }
+      collections(first: 10) { nodes { title } }
       media(first: 30, sortKey: POSITION) { nodes { id ... on MediaImage { image { url altText } } } }
     }
   }
@@ -125,6 +126,7 @@ exports.shopifyCatalogue = onCall({secrets: [CLIENT_SECRET], timeoutSeconds: 300
   });
   const res = produits.map(p => ({
     id: p.id, titre: p.title, handle: p.handle, marque: p.vendor || '', type: p.productType || '', statut: p.status, tags: p.tags,
+    collections: p.collections.nodes.map(c => c.title),
     options: p.options.map(o => ({nom: o.name, valeurs: o.values})),
     photos: p.media.nodes.filter(m => m.image).map(m => ({id: m.id, url: m.image.url, alt: m.image.altText || ''})),
     variantes: (parProduit[p.id] || []).sort((a, b) => a.position - b.position)
