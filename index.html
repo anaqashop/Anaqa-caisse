@@ -1352,7 +1352,9 @@ function htmlDeclZone(){
    <div class="vt-pc">${e.couleurs.map((c,i)=>{const k=c.photo&&gal.includes(c.photo)?c.photo:'';
      return `<button type="button" class="${e.photoC===i?'on':''}" onclick="declEdit.photoC=declEdit.photoC===${i}?null:${i};majDecl()">${k?`<img data-ph="${esc(k)}" alt="">`:'<span class="vide"></span>'}${esc(c.n)}</button>`}).join('')}</div>
    ${e.photoC!=null&&e.couleurs[e.photoC]?`<div class="vt-choixph">${gal.map(k=>`<img data-ph="${esc(k)}" class="${e.couleurs[e.photoC].photo===k?'on':''}" onclick="declPhotoCouleur('${esc(k)}')" alt="">`).join('')}
-     <button type="button" onclick="declPhotoCouleur('')">Aucune</button></div>`:''}`:''}
+     <button type="button" onclick="declPhotoCouleur('')">Aucune</button></div>`:''}`
+   :e.couleurs.length?`<div class="vt-lbl">Photo de chaque couleur</div>
+   <p class="muted" style="font-size:12.5px;margin:2px 0 10px">Ajoute d\u2019abord les photos tout en haut de la fiche (\u00ab + Ajouter des photos \u00bb) : chaque couleur pourra ensuite recevoir la sienne ici.</p>`:''}
    <div class="vt-lbl" style="margin-top:4px">${nbc} case${nbc>1?'s':''} \u00b7 stock par taille et couleur${Object.keys(e.prix).length?' \u00b7 prix diff\u00e9rents en dor\u00e9':''}</div>
    ${grille}
    <button type="button" class="btn ghost sm" style="margin-top:6px" onclick="declEdit.prixOuvert=!declEdit.prixOuvert;majDecl()">${e.prixOuvert?'\u2713 Terminer les prix':'Prix diff\u00e9rent pour certaines cases'}</button>
