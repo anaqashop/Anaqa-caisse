@@ -1311,10 +1311,10 @@ function initDeclEdit(p){
     declsDe(p.id).forEach(x=>{if(x.actif!==false&&x.pvPerso)prix[cleCase(x.taille,x.couleur)]=+x.pv||0});
     const g=grillesTailles().find(g=>g.n===d.grille);
     return {on:true,modele:true,grille:d.grille||'',tailles:[...(d.tailles||[])],extraT:(d.tailles||[]).filter(t=>!g||!g.t.includes(t)),
-      couleurs:(d.couleurs||[]).map(c=>Object.assign({},c)),perso:[],prix,prixOuvert:false,photoC:null};
+      couleurs:(d.couleurs||[]).map(c=>Object.assign({},c)),perso:[],prix,stockInit:{},prixOuvert:false,photoC:null};
   }
   const gs=grillesTailles(),g=gs.find(x=>x.t.length>1)||gs[0];
-  return {on:false,modele:false,grille:g.n,tailles:[...g.t],extraT:[],couleurs:[],perso:[],prix:{},prixOuvert:false,photoC:null};
+  return {on:false,modele:false,grille:g.n,tailles:[...g.t],extraT:[],couleurs:[],perso:[],prix:{},stockInit:{},prixOuvert:false,photoC:null};
 }
 function toutesTailles(){
   const e=declEdit,g=grillesTailles().find(x=>x.n===e.grille),b=g?g.t:[];
@@ -1329,9 +1329,10 @@ function htmlDeclZone(){
   const gal=galEdit?galEdit.keys:[];
   const grille=`<div class="vt-gwrap"><table class="vt-grille"><tr><th></th>${ts.map(t=>`<th>${esc(t)}</th>`).join('')}${ts.length>1?'<th>Total</th>':''}</tr>
     ${cs.map(c=>{let tot=0;return `<tr><th class="c">${c.n?pastille(c.c)+' '+esc(c.n):''}</th>${ts.map(t=>{
-      const x=enfant(t,c.n),k=cleCase(t,c.n),s=x&&x.actif!==false?+x.stock||0:0,px=e.prix[k];tot+=s;
+      const x=enfant(t,c.n),k=cleCase(t,c.n),s=x&&x.actif!==false?+x.stock||0:(+e.stockInit[k]||0),px=e.prix[k];tot+=s;
       return e.prixOuvert&&admin?`<td class="in"><input type="number" class="px" step="0.5" min="0" data-k="${esc(k)}" value="${px!==undefined?px:''}" placeholder="${pv||'prix'}" oninput="declPrix(this)"><small class="m">stock ${nb(s)}</small></td>`
-        :`<td class="${x&&s<=0?'zero':''}">${x?nb(s):'<span class="muted" style="font-weight:400">\u2014</span>'}${px!==undefined?`<small>${eur(px)}</small>`:''}</td>`}).join('')}${ts.length>1?`<td class="tot">${nb(tot)}</td>`:''}</tr>`}).join('')}</table></div>`;
+        :(!x||x.actif===false)&&admin?`<td class="in"><input type="number" class="sti" min="0" step="1" inputmode="numeric" data-k="${esc(k)}" value="${e.stockInit[k]||''}" placeholder="0" oninput="declStock(this)">${px!==undefined?`<small>${eur(px)}</small>`:''}</td>`
+        :`<td class="${s<=0?'zero':''}">${nb(s)}${px!==undefined?`<small>${eur(px)}</small>`:''}</td>`}).join('')}${ts.length>1?`<td class="tot">${nb(tot)}</td>`:''}</tr>`}).join('')}</table></div>`;
   if(!admin)return `<div class="vt-zone" id="wdecl"><h3>Tailles et couleurs</h3>${grille}</div>`;
   return `<div class="vt-zone" id="wdecl"><h3>Tailles et couleurs</h3>
    <div class="vt-lbl">1. Grille de tailles</div>
@@ -1356,7 +1357,7 @@ function htmlDeclZone(){
    ${grille}
    <button type="button" class="btn ghost sm" style="margin-top:6px" onclick="declEdit.prixOuvert=!declEdit.prixOuvert;majDecl()">${e.prixOuvert?'\u2713 Terminer les prix':'Prix diff\u00e9rent pour certaines cases'}</button>
    <p class="muted" style="font-size:12px;margin:8px 0 0">Chaque case a son propre code-barres, imprim\u00e9 sur ses \u00e9tiquettes.
-     ${e.modele?'Le stock se modifie par \u00ab Entr\u00e9e en stock \u00bb ou \u00ab Corriger le stock \u00bb.':'Apr\u00e8s l\u2019enregistrement, tu saisis les quantit\u00e9s re\u00e7ues case par case.'}</p>
+     ${e.modele?'Le stock d\u2019une case existante se modifie par \u00ab Entr\u00e9e en stock \u00bb ou \u00ab Corriger le stock \u00bb ; une case ajout\u00e9e se remplit ici.':'Tape le stock de chaque case (case vide = 0).'}</p>
   </div>`;
 }
 function majDecl(focus){
@@ -1409,6 +1410,12 @@ function declPrix(inp){
   const k=inp.dataset.k,v=inp.value.trim(),pv=+(($('#epv')||{}).value)||0;
   if(v===''||Math.abs((+v)-pv)<0.001)delete declEdit.prix[k];else declEdit.prix[k]=Math.round((+v)*100)/100;
 }
+function declStock(inp){
+  const k=inp.dataset.k,v=Math.max(0,Math.round(+inp.value||0));
+  if(v)declEdit.stockInit[k]=v;else delete declEdit.stockInit[k];
+  const tr=inp.closest('tr'),t=tr&&tr.querySelector('td.tot:last-child');
+  if(t)t.textContent=nb([...tr.querySelectorAll('td')].reduce((a,td)=>{const i=td.querySelector('input.sti');return a+(i?Math.max(0,Math.round(+i.value||0)):(td.classList.contains('tot')?0:(+td.firstChild.textContent.replace(/\s/g,'')||0)))},0));
+}
 function declPhotoCouleur(k){
   const e=declEdit,c=e.couleurs[e.photoC];if(!c)return;
   if(k)c.photo=k;else delete c.photo;
@@ -1442,18 +1449,24 @@ async function sauverModele(id,d,libelle){
   d.decl={grille:e.grille,tailles:e.tailles.slice(),couleurs:e.couleurs.map(c=>Object.assign({n:c.n,c:c.c||'#cccccc'},c.photo?{photo:abs(c.photo)}:{}))};
   d.seuil=0;delete d.pack;
   if(avant&&estPack(avant))d.pack=firebase.firestore.FieldValue.delete();
-  const paChange=!avant||Math.abs((+avant.pa||0)-d.pa)>0.001,ids=new Set(),codes=new Set(),nouveaux=[];
+  const paChange=!avant||Math.abs((+avant.pa||0)-d.pa)>0.001,ids=new Set(),codes=new Set(),nouveaux=[],qtes={};
   const b=db.batch(),now=Date.now();
   if(id)b.update(col('produits').doc(id),d);else{d.stock=0;b.set(col('produits').doc(pid),d)}
   voulues.forEach(v=>{
     const x=kids.find(k=>(k.taille||'')===v.t&&(k.couleur||'')===v.c);
     const k=cleCase(v.t,v.c),perso=e.prix[k]!==undefined;
     const base={nom:d.nom,cat:d.cat,marque:d.marque,pv:perso?e.prix[k]:d.pv,pvPerso:perso,actif:d.actif,modele:pid,taille:v.t,couleur:v.c,maj:now};
-    if(x){if(paChange)base.pa=d.pa;b.update(col('produits').doc(x.id),base)}
+    const q=Math.max(0,Math.round(+e.stockInit[k]||0));
+    const entree=(ref,nom)=>{if(!q)return;qtes[ref]=q;b.set(col('mouvements').doc(),{ts:now,date:today(),ref,nom,type:'ENTREE',qte:q,
+      vendeur:S.vendeur?S.vendeur.nom:'',com:'Cr\u00e9ation de la case',...(d.pa?{paLot:d.pa,paMoyen:d.pa}:{})})};
+    if(x){if(paChange)base.pa=d.pa;
+      if(x.actif===false&&q&&!(+x.stock)){base.stock=firebase.firestore.FieldValue.increment(q);base.dateEntree=today()}
+      b.update(col('produits').doc(x.id),base);if(base.stock)entree(x.id,nomComplet(Object.assign({},x,base)))}
     else{
       const cid=idDecl(pid,v.t,v.c,ids);
-      Object.assign(base,{pa:d.pa,stock:0,seuil:0,favori:false,dateEntree:d.dateEntree,codeBarre:codeDecl(d.nom,d.marque,v.t,v.c,codes)});
+      Object.assign(base,{pa:d.pa,stock:q,seuil:0,favori:false,dateEntree:d.dateEntree,codeBarre:codeDecl(d.nom,d.marque,v.t,v.c,codes)});
       b.set(col('produits').doc(cid),base);nouveaux.push(Object.assign({id:cid},base));
+      entree(cid,nomComplet(Object.assign({},d))+' \u2014 '+libDecl(base));
     }
   });
   retirees.forEach(x=>b.update(col('produits').doc(x.id),{actif:false,maj:now}));
@@ -1464,8 +1477,9 @@ async function sauverModele(id,d,libelle){
     enregistrerGalerie(pid);
     await ajouterMarqueListe(d.marque);
     fermer();toast(nomComplet(d)+' enregistr\u00e9 \u00b7 '+voulues.length+' case'+(voulues.length>1?'s':''),'ok');
-    if(!id)setTimeout(()=>mouvementStock('ENTREE',{cat:d.cat,prod:pid}),350);
-    else if(S.page==='stock'&&!invActif)vueStock();
+    let rep=false;Object.keys(qtes).forEach(r=>{if(invReporter(r,qtes[r],false))rep=true});
+    if(!rep&&S.page==='stock'&&!invActif)vueStock();
+    if(Object.keys(qtes).length)setTimeout(()=>etiquettesModele(pid,qtes),350);
   }catch(x){toast('Refus\u00e9 : '+(x.code||x.message),'ko')}
 }
 
