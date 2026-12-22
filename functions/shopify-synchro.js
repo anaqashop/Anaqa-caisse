@@ -186,7 +186,8 @@ async function mettreAJour(b, id, p, kids, loc, reg, ch) {
   if (!pr) throw new Error('Produit introuvable sur Shopify (supprimé ?)');
   const maj = {}, prod = {id: s.id};
   let medias = {...(s.photos || {})}, photos = [];
-  if (ch.has('titre')) Object.assign(prod, {title: p.nom, vendor: p.marque || 'Anaqa Shop'});
+  /* produit importé : le titre Shopify (souvent plus long, avec l'accroche) et le vendeur restent ceux de Shopify */
+  if (ch.has('titre') && p.origine !== 'shopify') Object.assign(prod, {title: p.nom, vendor: p.marque || 'Anaqa Shop'});
   if (ch.has('statut')) {
     const cache = s.visible === false || p.actif === false;
     if (cache && pr.status === 'ACTIVE') { prod.status = 'DRAFT'; maj['shopify.statutAvant'] = 'ACTIVE'; }

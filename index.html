@@ -1707,10 +1707,18 @@ function catShopify(p){
   if(/parfum|musc|oud|eau de/.test(t))return cat(/parfum/);
   return '';
 }
+/* nom court pour la caisse : le titre Shopify sans l'accroche (après « – », « - », « | ») ni la marque, déjà dans son champ.
+   Ex. « Abaya Enfant BINT ADAM – Coton Oeko-Tex » + marque BINT ADAM -> « Abaya Enfant ». Le titre Shopify n'est pas modifié. */
+function nomCourt(titre,marque){
+  let n=String(titre).split(/\s+[\u2013\u2014|]\s+|\s+-\s+/)[0].trim();
+  if(marque){const m=marque.replace(/[.*+?^${}()[\]\\]/g,'\\$&'),x=n.replace(new RegExp('(^|\\s)'+m+'(?=\\s|$)','ig'),' ').replace(/\s{2,}/g,' ').trim();if(x.length>=3)n=x}
+  n=n.replace(/[\s,;:.\u2013\u2014-]+$/,'').trim();
+  return n.length>=3?majuscule(n):titre;
+}
 /* analyse d'un produit Shopify : tailles, couleurs, cases, rapprochement avec les fiches de la caisse */
 function analyseShopify(p){
   const a={sid:p.id,titre:propre(p.titre),handle:p.handle,statut:p.statut,alertes:[],photos:p.photos||[]};
-  a.nom=a.titre;a.marque=/^(anaqa shop|sans marque|)$/i.test(propre(p.marque))?'':propre(p.marque);a.vendeur=propre(p.marque);
+  a.marque=/^(anaqa shop|sans marque|)$/i.test(propre(p.marque))?'':propre(p.marque);a.vendeur=propre(p.marque);a.nom=nomCourt(a.titre,a.marque);
   const opts=(p.options||[]).filter(o=>!(o.valeurs.length===1&&/^default title$/i.test(o.valeurs[0])));
   let iT=opts.findIndex(o=>/taille|size|pointure|^\s*[a\u00e2]ge\b/i.test(o.nom)),iC=opts.findIndex(o=>/couleur|color|coloris|teinte/i.test(o.nom));
   opts.forEach((o,i)=>{if(i===iT||i===iC)return;
@@ -1797,7 +1805,7 @@ function vueImportShopify(){
    <div class="imp-l">${vis.map(a=>{const i=l.indexOf(a),off=a.action==='ignorer';
      return `<div class="imp-r ${off?'off':''}">
        <label class="imp-c"><input type="checkbox" ${a.coche&&!off?'checked':''} ${off?'disabled':''} onchange="impShop.liste[${i}].coche=this.checked;vueImportShopify()"></label>
-       <div class="imp-n"><b>${esc(a.nom)}</b>${a.marque?` <span class="muted">\u00b7 ${esc(a.marque)}</span>`:''}${a.statut&&a.statut!=='ACTIVE'?` <span class="pill">${a.statut==='DRAFT'?'brouillon':'archiv\u00e9'}</span>`:''}
+       <div class="imp-n"><b>${esc(a.nom)}</b>${a.nom!==a.titre?`<div class="muted" style="font-size:11.5px">Sur Shopify : ${esc(a.titre)}</div>`:''}${a.marque?` <span class="muted">\u00b7 ${esc(a.marque)}</span>`:''}${a.statut&&a.statut!=='ACTIVE'?` <span class="pill">${a.statut==='DRAFT'?'brouillon':'archiv\u00e9'}</span>`:''}
          <div class="muted">${a.couleurs.slice(0,8).map(c=>pastille(c.c)).join('')}${a.couleurs.length>8?'\u2026':''} ${esc(resumeImp(a))}</div>
          ${a.alertes.length?`<div class="imp-a">\u26A0 ${esc(a.alertes.join(' \u00b7 '))}</div>`:''}
          ${a.manquantes>0?`<div class="muted" style="font-size:12px">${a.manquantes} combinaison${a.manquantes>1?'s':''} taille/couleur absente${a.manquantes>1?'s':''} sur Shopify : non cr\u00e9\u00e9e${a.manquantes>1?'s':''}</div>`:''}</div>
@@ -1852,7 +1860,7 @@ async function importerUnShopify(a,bilan){
   if(vieux){b.update(col('produits').doc(vieux.id),{actif:false,maj:now,remplacePar:'shopify'});vieux.actif=false;
     if(estModele(vieux))declsDe(vieux.id).forEach(x=>{if(x.actif!==false){b.update(col('produits').doc(x.id),{actif:false,maj:now});x.actif=false}})}
   const libelle=a.marque?a.nom+' '+a.marque:a.nom,pid=idNouvelleFiche(libelle,a.cat);
-  const shop={id:a.sid,handle:a.handle||'',visible:a.statut==='ACTIVE',importe:now};
+  const shop={id:a.sid,handle:a.handle||'',titre:a.titre,visible:a.statut==='ACTIVE',importe:now};
   const base={nom:a.nom,cat:a.cat,marque:a.marque,pa:a.pa,pv:a.pv,actif:true,favori:false,dateEntree:today(),maj:now,origine:'shopify'};
   const codes=new Set(),ids=new Set(),nouveaux=[];
   const code=(x,defaut)=>{for(const c of [x.ean,x.sku])if(c&&!codeBarreUtilise(c)&&!codes.has(cleNom(c))){codes.add(cleNom(c));return c}return defaut()};
@@ -5066,7 +5074,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.23.1';
+const APP_VERSION='2.23.2';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
