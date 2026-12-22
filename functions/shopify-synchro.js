@@ -124,12 +124,12 @@ function optionsShopify(pr) {
   const n = pr.options.map(o => o.name).filter(x => x !== 'Title');
   return {taille: n.find(x => RX_T.test(x)) || '', couleur: n.find(x => RX_C.test(x)) || '', autres: n.filter(x => !RX_T.test(x) && !RX_C.test(x))};
 }
-const valeursCase = (k, opt) => [opt.couleur && {optionName: opt.couleur, name: k.couleur}, opt.taille && {optionName: opt.taille, name: k.taille}].filter(Boolean);
-const cleCase = (t, c) => (t || '').toLowerCase() + '|' + (c || '').toLowerCase();
-const cleVariante = (sel, opt) => {
-  const v = n => ((sel || []).find(s => s.name === n) || {}).value || '';
-  return cleCase(opt.taille ? v(opt.taille) : '', opt.couleur ? v(opt.couleur) : '');
-};
+/* valeurs d'options Shopify d'une case ; un produit importé garde ses valeurs Shopify complètes
+   (ex. taille caisse « 4 ans » = « 4 ans L - (44cmX2) H - (92cm) » sur Shopify) */
+const valShop = (p, quoi, v) => ((((p.shopify || {}).valeurs || {})[quoi]) || {})[v] || v;
+const valeursCase = (k, opt, p) => [opt.couleur && {optionName: opt.couleur, name: valShop(p, 'couleurs', k.couleur)},
+  opt.taille && {optionName: opt.taille, name: valShop(p, 'tailles', k.taille)}].filter(Boolean);
+const correspond = (k, sel, opt, p) => valeursCase(k, opt, p).every(o => ((sel || []).find(s => s.name === o.optionName) || {}).value === o.name);
 
 /* ---------- création ---------- */
 async function creerProduit(b, id, p, kids, loc, reg) {
@@ -145,7 +145,7 @@ async function creerProduit(b, id, p, kids, loc, reg) {
          opt.taille && {name: opt.taille, values: [...new Set(lignes.map(k => k.taille))].map(name => ({name}))}].filter(Boolean),
     files: photos.map(f => ({originalSource: f.source, contentType: 'IMAGE', alt: f.couleur || p.nom})),
     variants: lignes.map(k => ({
-      optionValues: simple ? [{optionName: 'Title', name: 'Default Title'}] : valeursCase(k, opt),
+      optionValues: simple ? [{optionName: 'Title', name: 'Default Title'}] : valeursCase(k, opt, p),
       price: prix(k.pv || p.pv),
       ...(/^\d{8,14}$/.test(k.codeBarre || '') ? {barcode: k.codeBarre} : {}),
       inventoryItem: {tracked: true, sku: String(k.codeBarre || '').slice(0, 255), ...(+k.pa ? {cost: prix(k.pa)} : {})},
@@ -166,13 +166,13 @@ async function creerProduit(b, id, p, kids, loc, reg) {
   } else {
     batch.update(col.doc(id), {'shopify.id': pr.id, 'shopify.handle': pr.handle, 'shopify.statut': pr.status, 'shopify.photos': medias, 'shopify.cree': Date.now()});
     pr.variants.nodes.forEach(v => {
-      const k = lignes.find(x => cleCase(x.taille, x.couleur) === cleVariante(v.selectedOptions, opt));
+      const k = lignes.find(x => correspond(x, v.selectedOptions, opt, p));
       if (k) batch.update(col.doc(k.id), {shopify: {id: v.id, inv: v.inventoryItem.id}});
     });
   }
   await batch.commit();
   if (!simple) await photosDesVariantes(pr.id, p, lignes.map(k => {
-    const v = pr.variants.nodes.find(x => cleVariante(x.selectedOptions, opt) === cleCase(k.taille, k.couleur));
+    const v = pr.variants.nodes.find(x => correspond(k, x.selectedOptions, opt, p));
     return v ? {...k, shopify: {id: v.id}} : k;
   }), medias);
   logger.info('Créé sur Shopify', id, pr.id);
@@ -226,13 +226,13 @@ async function mettreAJour(b, id, p, kids, loc, reg, ch) {
           throw new Error('Le produit Shopify n\u2019a pas d\u2019option ' + (!opt.taille ? 'Taille' : 'Couleur') + ' : à ajouter à la main sur Shopify');
         const c = await gql(`mutation($p: ID!, $v: [ProductVariantsBulkInput!]!) { productVariantsBulkCreate(productId: $p, variants: $v) {
             productVariants { id inventoryItem { id } selectedOptions { name value } } userErrors { field message } } }`,
-          {p: s.id, v: nouvelles.map(k => ({optionValues: valeursCase(k, opt), price: prix(k.pv || p.pv),
+          {p: s.id, v: nouvelles.map(k => ({optionValues: valeursCase(k, opt, p), price: prix(k.pv || p.pv),
             inventoryItem: {tracked: true, sku: String(k.codeBarre || '').slice(0, 255)},
             inventoryQuantities: [{locationId: loc, availableQuantity: qte(k.stock)}]}))});
         verifier(c.productVariantsBulkCreate, 'Nouvelles tailles / couleurs sur Shopify');
         const batch = db().batch();
         c.productVariantsBulkCreate.productVariants.forEach(v => {
-          const k = nouvelles.find(x => cleCase(x.taille, x.couleur) === cleVariante(v.selectedOptions, opt));
+          const k = nouvelles.find(x => correspond(x, v.selectedOptions, opt, p));
           if (k) { batch.update(col.doc(k.id), {shopify: {id: v.id, inv: v.inventoryItem.id}}); k.shopify = {id: v.id, inv: v.inventoryItem.id}; }
         });
         await batch.commit();

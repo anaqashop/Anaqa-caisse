@@ -1716,6 +1716,7 @@ function nomCourt(titre,marque){
   return n.length>=3?majuscule(n):titre;
 }
 /* analyse d'un produit Shopify : tailles, couleurs, cases, rapprochement avec les fiches de la caisse */
+function tailleCourte(x){const c=String(x).split(/\s+[LH]\s*-\s*|\s*\(|\s+-\s+/)[0].replace(/[\s,;:-]+$/,'').replace(/^taille\s+(?=\d)/i,'').replace(/^taille unique$/i,'T.U.').trim();return c.length?c:x}
 const marqueShopify=p=>/^(anaqa shop|sans marque|)$/i.test(propre(p.marque))?'':propre(p.marque);
 /* nom court sans doublon dans le catalogue : si deux produits donnent le même nom court, on garde la marque dans le nom, puis le titre entier */
 function nomCaisse(p,tous){
@@ -1737,9 +1738,17 @@ function analyseShopify(p,_i,tous){
     else if(iT<0){iT=i;a.alertes.push('option \u00ab '+o.nom+' \u00bb prise comme taille')}
     else a.alertes.push('option \u00ab '+o.nom+' \u00bb ignor\u00e9e')});
   const nomT=iT>=0?opts[iT].nom:null,nomC=iC>=0?opts[iC].nom:null;
-  const canonT={},canonC={};a.tailles=[];a.couleurs=[];
-  if(nomT)opts[iT].valeurs.forEach(v=>{const x=propre(v),k=cleNom(x);if(!canonT[k]){canonT[k]=x;a.tailles.push(x)}});
-  if(nomC)opts[iC].valeurs.forEach(v=>{const x=majuscule(propre(v).replace(/\.+$/,'')),k=cleNom(x);if(!canonC[k]){canonC[k]=x;a.couleurs.push({n:x,c:couleurShopify(x)})}});
+  const canonT={},canonC={};a.tailles=[];a.couleurs=[];a.valShop={tailles:{},couleurs:{}};
+  if(nomT){
+    /* taille courte pour la caisse : « 4 ans L - (44cmX2) H - (92cm) » -> « 4 ans » ; la valeur Shopify complète est gardée pour la synchro.
+       Si deux tailles donnent la même forme courte, on garde la valeur complète. */
+    const l=[...new Map(opts[iT].valeurs.map(v=>[cleNom(propre(v)),propre(v)])).values()],cs=l.map(tailleCourte),n={};
+    cs.forEach(c=>{n[cleNom(c)]=(n[cleNom(c)]||0)+1});
+    l.forEach((x,i)=>{const y=n[cleNom(cs[i])]>1?x:cs[i];canonT[cleNom(x)]=y;a.tailles.push(y);if(y!==x)a.valShop.tailles[y]=x});
+    /* tailles chiffrées (« 4 ans », « 12 ans », « 0 »…) rangées dans l'ordre */
+    if(a.tailles.every(t=>/^\d/.test(t)))a.tailles.sort((x,y)=>parseFloat(x.replace(',','.'))-parseFloat(y.replace(',','.')));
+  }
+  if(nomC)opts[iC].valeurs.forEach(v=>{const o=propre(v),x=majuscule(o.replace(/\.+$/,'')),k=cleNom(x);if(!canonC[k]){canonC[k]=x;a.couleurs.push({n:x,c:couleurShopify(x)});if(x!==o)a.valShop.couleurs[x]=o}});
   const val=(v,n)=>{const o=(v.options||[]).find(o=>o.name===n);return o?propre(o.value):''};
   const cases={};let prix0=0,neg=0,fus=0;
   (p.variantes||[]).forEach(v=>{
@@ -1871,7 +1880,7 @@ async function importerUnShopify(a,bilan){
   if(vieux){b.update(col('produits').doc(vieux.id),{actif:false,maj:now,remplacePar:'shopify'});vieux.actif=false;
     if(estModele(vieux))declsDe(vieux.id).forEach(x=>{if(x.actif!==false){b.update(col('produits').doc(x.id),{actif:false,maj:now});x.actif=false}})}
   const libelle=a.marque?a.nom+' '+a.marque:a.nom,pid=idNouvelleFiche(libelle,a.cat);
-  const shop={id:a.sid,handle:a.handle||'',titre:a.titre,visible:a.statut==='ACTIVE',importe:now};
+  const shop={id:a.sid,handle:a.handle||'',titre:a.titre,visible:a.statut==='ACTIVE',importe:now,valeurs:a.valShop};
   const base={nom:a.nom,cat:a.cat,marque:a.marque,pa:a.pa,pv:a.pv,actif:true,favori:false,dateEntree:today(),maj:now,origine:'shopify'};
   const codes=new Set(),ids=new Set(),nouveaux=[];
   const code=(x,defaut)=>{for(const c of [x.ean,x.sku])if(c&&!codeBarreUtilise(c)&&!codes.has(cleNom(c))){codes.add(cleNom(c));return c}return defaut()};
@@ -5085,7 +5094,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.23.2';
+const APP_VERSION='2.23.3';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
