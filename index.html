@@ -3075,7 +3075,7 @@ function majListeNoms(){
 function prefillProduit(){
   const nom=cleNom($('#en').value||''),z=$('#alertedbl');
   const mq=cleNom(marqueSaisie());
-  const memeNom=S.produits.filter(x=>!estDecl(x)&&cleNom(x.nom)===nom&&x.id!==ficheEnCours);
+  const memeNom=S.produits.filter(x=>!estDecl(x)&&!(x.remplacePar&&x.actif===false)&&cleNom(x.nom)===nom&&x.id!==ficheEnCours);
   if(!memeNom.length){if(z)z.innerHTML='';return}
   const memeMq=memeNom.filter(x=>cleNom(x.marque||'')===mq);
   const src=memeMq[0]||memeNom[0];
@@ -3113,6 +3113,7 @@ async function sauverProduit(id){
     seuil:+$('#ese').value||0,codeBarre:cbSaisi||codeBarreDefaut(libelle,cat,id),
     dateEntree:$('#ede').value||today(),
     favori:$('#efa').checked,actif:$('#eac').checked,maj:Date.now()};
+  if(avant&&avant.remplacePar&&d.actif)d.remplacePar=firebase.firestore.FieldValue.delete();
   const esh=$('#esh');
   if(esh&&!($('#epk')&&$('#epk').checked)){
     if(avant&&avant.shopify){if((avant.shopify.visible!==false)!==esh.checked)d['shopify.visible']=esh.checked}
@@ -3219,7 +3220,8 @@ function repointerPacks(b,anciens,nouveau){
 function cleNom(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
 function cleProd(p){return cleNom(p.nom)+'|'+cleNom(p.marque||'')+'|'+cleNom(p.cat||'')}
 /* m\u00eame fiche = m\u00eame nom, m\u00eame marque ET m\u00eame cat\u00e9gorie (Halima \u00b7 El Nabil peut exister en Parfum et en Airfreshner) */
-function memeFiche(p,nom,marque,cat){return cleNom(p.nom)===cleNom(nom)&&cleNom(p.marque||'')===cleNom(marque||'')&&cleNom(p.cat||'')===cleNom(cat||'')}
+/* une fiche remplacée par un import Shopify (désactivée) ne compte plus comme doublon */
+function memeFiche(p,nom,marque,cat){return !(p.remplacePar&&p.actif===false)&&cleNom(p.nom)===cleNom(nom)&&cleNom(p.marque||'')===cleNom(marque||'')&&cleNom(p.cat||'')===cleNom(cat||'')}
 /* identifiant d'une nouvelle fiche : nom + marque, avec la cat\u00e9gorie en plus si cet identifiant est d\u00e9j\u00e0 pris */
 function idNouvelleFiche(libelle,cat){
   const pris=id=>S.produits.some(p=>p.id===id);
@@ -5064,7 +5066,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.23.0';
+const APP_VERSION='2.23.1';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
