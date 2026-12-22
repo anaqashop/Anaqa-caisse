@@ -34,8 +34,7 @@ Dans `shopify.js`, lecture seule, réservé aux comptes admin :
 Prérequis : l'app « Caisse Anaqa » (Dev Dashboard Shopify) installée sur la boutique, avec les droits
 `read_products`, `read_inventory`, `read_locations`.
 - Secret : `SHOPIFY_CLIENT_SECRET` (déjà créé dans Secret Manager).
-- Paramètre : `SHOPIFY_CLIENT_ID` (le Client ID de l'app, pas secret). `firebase deploy` le demande
-  la première fois et l'enregistre dans `functions/.env.<projet>`.
+- Paramètre : `SHOPIFY_CLIENT_ID` (le Client ID de l'app, pas secret), renseigné dans `functions/.env`.
 
 Dans la caisse : Options > Shopify > « Importer les produits de Shopify ».
 
@@ -55,5 +54,5 @@ Le stock de la caisse fait foi. Rien ne se passe tant que la synchro n'est pas a
 - `shopifySynchro` (appelée par le bouton) : abonne / désabonne les webhooks commandes et remboursements,
   recopie le stock de la caisse sur Shopify pour tous les articles reliés, crée les produits cochés en attente.
 
-Paramètre `CAISSE_BOUTIQUE` (défaut `anaqa`) : boutique de la caisse qui reçoit les commandes du site.
+Paramètre `CAISSE_BOUTIQUE` (`anaqa`, dans `functions/.env`) : boutique de la caisse qui reçoit les commandes du site.
 Prérequis Shopify : dans le Dev Dashboard, déclarer l'accès aux données client protégées (niveau 1) pour recevoir les webhooks de commandes.
