@@ -1716,9 +1716,20 @@ function nomCourt(titre,marque){
   return n.length>=3?majuscule(n):titre;
 }
 /* analyse d'un produit Shopify : tailles, couleurs, cases, rapprochement avec les fiches de la caisse */
-function analyseShopify(p){
+const marqueShopify=p=>/^(anaqa shop|sans marque|)$/i.test(propre(p.marque))?'':propre(p.marque);
+/* nom court sans doublon dans le catalogue : si deux produits donnent le même nom court, on garde la marque dans le nom, puis le titre entier */
+function nomCaisse(p,tous){
+  const m=marqueShopify(p),t=propre(p.titre),cle=(n,q)=>cleNom(n+' '+marqueShopify(q));
+  const essais=[nomCourt(t,m),nomCourt(t,''),t];
+  for(let i=0;i<essais.length-1;i++){
+    const k=cle(essais[i],p),f=[nomCourt,(x)=>nomCourt(x,''),x=>x][i];
+    if(!(tous||[]).some(q=>q!==p&&cle(i===0?nomCourt(propre(q.titre),marqueShopify(q)):f(propre(q.titre)),q)===k))return essais[i];
+  }
+  return t;
+}
+function analyseShopify(p,_i,tous){
   const a={sid:p.id,titre:propre(p.titre),handle:p.handle,statut:p.statut,alertes:[],photos:p.photos||[]};
-  a.marque=/^(anaqa shop|sans marque|)$/i.test(propre(p.marque))?'':propre(p.marque);a.vendeur=propre(p.marque);a.nom=nomCourt(a.titre,a.marque);
+  a.marque=/^(anaqa shop|sans marque|)$/i.test(propre(p.marque))?'':propre(p.marque);a.vendeur=propre(p.marque);a.nom=nomCaisse(p,tous);
   const opts=(p.options||[]).filter(o=>!(o.valeurs.length===1&&/^default title$/i.test(o.valeurs[0])));
   let iT=opts.findIndex(o=>/taille|size|pointure|^\s*[a\u00e2]ge\b/i.test(o.nom)),iC=opts.findIndex(o=>/couleur|color|coloris|teinte/i.test(o.nom));
   opts.forEach((o,i)=>{if(i===iT||i===iC)return;
