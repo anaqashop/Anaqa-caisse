@@ -1333,7 +1333,7 @@ function choisirDeclinaison(id,ic){
      return `<button type="button" class="${n<=0?'vide':''}" ${n<=0?'disabled':''} onclick="fermer();ajouter('${x.id}')"><b>${esc(x.taille||x.couleur||'\u2014')}</b>
        <small>${n<=0?'rupture':nb(n)+' en stock'}${Math.abs((+x.pv||0)-(+p.pv||0))>0.001?' \u00b7 '+eur(x.pv):''}</small></button>`}).join('')}</div>
    <p class="muted" style="font-size:12px;margin-top:8px">Touche une taille pour l\u2019ajouter au panier. Scanner l\u2019\u00e9tiquette ajoute directement la bonne taille et la bonne couleur.</p>
-   <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button></div>`);
+   <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button><button class="btn ghost" onclick="fermer();editerProduit('${p.id}')">Ouvrir la fiche</button></div>`);
   if(photo&&!photosCache[photo])chargerPhotoCle(photo).then(src=>{const i=$('#vtph');if(i&&src){i.src=src;i.classList.remove('hidden')}}).catch(()=>{});
 }
 
@@ -5094,7 +5094,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.23.3';
+const APP_VERSION='2.23.4';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
