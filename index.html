@@ -657,6 +657,7 @@ table.vt-grille th{font-size:12px;color:var(--gris);font-weight:600;text-align:c
 .imp-s select.manque{border-color:#d08a3a;background:#fff6ea}
 .imp-ph{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px}
 .imp-ph input{width:auto}
+.ico-shop{flex:none;vertical-align:-3px}.pill.shp{display:inline-flex;gap:4px;align-items:center;background:#EEF0EC;color:#5B6152}.pill.shp.on{background:#E3F4E8;color:#1E7B3A}.pill.shp.err{background:#FDECEA;color:var(--rouge)}
 .vt-shop{margin-top:8px;padding:6px 10px;border-radius:8px;background:var(--or-pale,#f7f1e3)}
 .shop-fiche{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--or-pale,#f7f1e3)}
 .shop-sync{margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
@@ -1327,7 +1328,7 @@ function choisirDeclinaison(id,ic){
   modale(`<div class="vt-ph">${photo?`<img id="vtph" alt="" ${photosCache[photo]?`src="${photosCache[photo]}"`:'class="hidden"'}>`:''}
      <div style="flex:1;min-width:0"><h2>${esc(nomComplet(p))}</h2>
      <div class="vt-tete"><span class="muted">${cs.length>1?'Choisis la couleur puis la taille':'Choisis la taille'}</span><span class="px">${eur(p.pv)}</span></div>
-     ${S.role==='admin'||p.shopify?`<div class="vt-shop">${S.role==='admin'?`<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" style="width:auto" ${p.shopify&&p.shopify.visible!==false?'checked':''} onchange="basculerShopify('${p.id}',this.checked)"> <b>Visible sur Shopify</b></label>`:'<b style="font-size:13px">Visible sur Shopify</b>'}
+     ${S.role==='admin'||p.shopify?`<div class="vt-shop">${S.role==='admin'?`<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" style="width:auto" ${p.shopify&&p.shopify.visible!==false?'checked':''} onchange="basculerShopify('${p.id}',this.checked)"> ${ICO_SHOP} <b>Visible sur Shopify</b></label>`:`<b style="font-size:13px;display:flex;gap:6px;align-items:center">${ICO_SHOP} Visible sur Shopify</b>`}
        <div class="muted" style="font-size:11.5px;line-height:1.35;margin-top:2px">${p.shopify&&p.shopify.visible!==false?etatShopify(p):'Pas sur la boutique en ligne'}</div></div>`:''}</div></div>
    ${cs.length>1?`<div class="vt-lbl">Couleur</div><div class="vt-coul">${cs.map((c,i)=>{const n=l.filter(x=>(x.couleur||'')===c).reduce((a,x)=>a+(+x.stock||0),0),k=couleurDe(p,c);
       return `<button type="button" class="${i===ic?'on':''}" onclick="choisirDeclinaison('${id}',${i})">${c?pastille(k&&k.c):''}${esc(c||'Sans couleur')} <small class="muted" style="font-weight:400">${nb(n)}</small></button>`}).join('')}</div>`:''}
@@ -1949,9 +1950,19 @@ async function basculerShopify(id,on){
     toast(on?'\u00ab '+nomComplet(p)+' \u00bb visible sur Shopify'+(p.shopify&&p.shopify.id?'':' (cr\u00e9ation en brouillon)'):'\u00ab '+nomComplet(p)+' \u00bb retir\u00e9 de Shopify (brouillon)','ok');
   }catch(e){toast('Refus\u00e9 : '+(e.code||e.message),'ko')}
 }
+/* icône Shopify (sac vert) */
+const ICO_SHOP=`<svg class="ico-shop" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 8V6.5a4 4 0 0 1 8 0V8" fill="none" stroke="#5E8E3E" stroke-width="1.9" stroke-linecap="round"/><path d="M4.6 7.5h14.8l-1.1 12.9a1.6 1.6 0 0 1-1.6 1.4H7.3a1.6 1.6 0 0 1-1.6-1.4z" fill="#95BF47"/><text x="12" y="18.6" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Arial,sans-serif">S</text></svg>`;
+/* pastille dans la liste des produits : où en est le produit sur Shopify */
+function pillShopify(p){
+  const s=p.shopify;if(!s)return '';
+  if(s.erreur)return ` <span class="pill shp err" title="Shopify : ${esc(s.erreur)}">${ICO_SHOP} erreur</span>`;
+  const brouillon=s.id&&(s.statut?s.statut==='DRAFT':s.visible===false);
+  if(s.id)return ` <span class="pill shp ${brouillon?'':'on'}" title="Sur Shopify">${ICO_SHOP} ${brouillon?'brouillon':'en ligne'}</span>`;
+  return s.visible!==false?` <span class="pill shp" title="Sera cr\u00e9\u00e9 sur Shopify">${ICO_SHOP} \u00e0 cr\u00e9er</span>`:'';
+}
 function htmlShopifyFiche(p){
   const vis=!!p.shopify&&p.shopify.visible!==false;
-  return `<div class="shop-fiche"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="esh" ${vis?'checked':''} ${S.role==='admin'?'':'disabled'} style="width:auto"> <b>Visible sur Shopify</b></label>
+  return `<div class="shop-fiche"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="esh" ${vis?'checked':''} ${S.role==='admin'?'':'disabled'} style="width:auto"> ${ICO_SHOP} <b>Visible sur Shopify</b></label>
     <div class="muted" style="font-size:12px;margin:3px 0 0 26px;line-height:1.4">${etatShopify(p)}</div></div>`;
 }
 function carteSynchroShopify(){
@@ -1992,7 +2003,7 @@ async function lancerSynchroShopify(on){
 }
 function carteShopify(){
   const l=importesShopify(),der=l.reduce((m,p)=>Math.max(m,+p.shopify.importe||0),0);
-  return `<div class="card"><h3>Shopify</h3>
+  return `<div class="card"><h3 style="display:flex;gap:8px;align-items:center">${ICO_SHOP.replace(/width="16" height="16"/,'width="22" height="22"')} Shopify</h3>
     <p class="muted" style="margin-bottom:10px">Cr\u00e9e dans la caisse les produits de la boutique en ligne, avec leurs tailles, couleurs, stock et photos. Tu vois la liste et tu choisis avant que quoi que ce soit soit enregistr\u00e9. L\u2019import ne modifie pas Shopify.</p>
     ${l.length?`<p style="margin-bottom:10px"><b>${l.length}</b> produit${l.length>1?'s':''} import\u00e9${l.length>1?'s':''} depuis Shopify${der?' \u00b7 dernier import le '+quandImport(der):''}</p>`:''}
     <div class="row" style="gap:10px;flex-wrap:wrap">
@@ -2970,7 +2981,7 @@ let catsOuvertes=new Set();
 function ligneProduit(p){
   const pk=estPack(p),st=stockAff(p);
   return `<tr data-id="${p.id}" class="${!pk&&st<0?'neg':((!pk&&+p.seuil>0&&st<=+p.seuil)?'alerte':'')}">
-       <td><b>${esc(p.nom)}</b>${p.marque?` <span class="mq-l">${esc(p.marque)}</span>`:''}${pk?' <span class="pill pk">pack</span>':''}${p.actif===false?' <span class="pill nr">inactif</span>':''}${!p.pv?' <span class="pill ret">prix \u00e0 saisir</span>':''}
+       <td><b>${esc(p.nom)}</b>${p.marque?` <span class="mq-l">${esc(p.marque)}</span>`:''}${pk?' <span class="pill pk">pack</span>':''}${pillShopify(p)}${p.actif===false?' <span class="pill nr">inactif</span>':''}${!p.pv?' <span class="pill ret">prix \u00e0 saisir</span>':''}
          ${pk?`<div class="muted" style="font-size:11.5px;margin-top:2px">${esc(libPack(p))}</div>`:''}
          ${estModele(p)?`<div class="muted" style="font-size:11.5px;margin-top:2px">${((p.decl||{}).couleurs||[]).map(c=>pastille(c.c,'pt')).join('')} ${esc(resumeDecl(p))}</div>`:''}</td>
        <td class="tright" data-l="PV"><b>${eur(p.pv)}</b></td>
@@ -5105,7 +5116,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.23.5';
+const APP_VERSION='2.23.7';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
