@@ -657,6 +657,9 @@ table.vt-grille th{font-size:12px;color:var(--gris);font-weight:600;text-align:c
 .imp-s select.manque{border-color:#d08a3a;background:#fff6ea}
 .imp-ph{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px}
 .imp-ph input{width:auto}
+.shop-fiche{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:var(--or-pale,#f7f1e3)}
+.shop-sync{margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
+.pill.ok-pill{background:#E3F4E8;color:#1E7B3A}
 .imp-cl{cursor:pointer;align-items:center}
 .imp-cl:hover{background:var(--or-pale)}
 .imp-v{text-align:right;flex:0 0 auto;font-size:14px}
@@ -825,6 +828,8 @@ function ecoutes(){
   unsub.push(invDoc().onSnapshot(d=>{
     invRecevoir(d.exists?d.data():null);
   },e=>{}));
+  unsub.push(col('parametres').doc('shopify').onSnapshot(d=>{S.shop=d.exists?d.data():{};
+    if(S.vendeur&&S.page==='options'&&!document.querySelector('.modal'))vueOptions()},e=>{}));
   unsub.push(docParams().onSnapshot(d=>{S.params=d.exists?d.data():{};
     if(!S.vendeur||invActif)return;
     if(S.page==='caisse')dessinerCAJour();else if(S.page!=='retour')redessinerVue()}));
@@ -1896,14 +1901,65 @@ function importesShopify(){
   return S.produits.filter(p=>p.shopify&&!p.modele&&p.actif!==false).sort((x,y)=>(y.shopify.importe||0)-(x.shopify.importe||0)||cleNom(x.nom).localeCompare(cleNom(y.nom)));
 }
 function quandImport(t){const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' \u00e0 '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+/* ---- Étape 3 : synchro en temps réel (fonctions shopifyProduitModifie / shopifyWebhook / shopifySynchro) ---- */
+const SHOP_ADMIN='https://admin.shopify.com/store/bvmphi-sy/products/';
+function etatShopify(p){
+  const s=p.shopify||{},sync=S.shop&&S.shop.actif;
+  if(s.erreur)return `<span style="color:var(--rouge)">\u26A0 Shopify : ${esc(s.erreur)}</span>`;
+  if(s.id)return `Sur Shopify${s.statut==='DRAFT'||(!s.statut&&s.visible===false)?' en brouillon':s.statut==='ACTIVE'?' en ligne':''} \u00b7 <a href="${SHOP_ADMIN}${String(s.id).split('/').pop()}" target="_blank" rel="noopener">ouvrir dans Shopify</a>${sync?'':' \u00b7 synchro pas activ\u00e9e'}`;
+  if(p.shopify&&s.visible!==false)return sync?'Cr\u00e9ation sur Shopify en cours\u2026':'Sera cr\u00e9\u00e9 sur Shopify (en brouillon) quand la synchro sera activ\u00e9e (Options \u203a Shopify).';
+  return 'Coch\u00e9 : le produit est cr\u00e9\u00e9 sur Shopify en brouillon (photos, tailles, couleurs, prix, stock), puis tenu \u00e0 jour depuis la caisse.';
+}
+function htmlShopifyFiche(p){
+  const vis=!!p.shopify&&p.shopify.visible!==false;
+  return `<div class="shop-fiche"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="esh" ${vis?'checked':''} ${S.role==='admin'?'':'disabled'} style="width:auto"> <b>Visible sur Shopify</b></label>
+    <div class="muted" style="font-size:12px;margin:3px 0 0 26px;line-height:1.4">${etatShopify(p)}</div></div>`;
+}
+function carteSynchroShopify(){
+  const sy=S.shop||{},lies=S.produits.filter(p=>p.shopify&&p.shopify.inv).length;
+  const err=S.produits.filter(p=>p.shopify&&p.shopify.erreur&&!p.modele);
+  const att=S.produits.filter(p=>!p.modele&&p.shopify&&!p.shopify.id&&p.shopify.visible!==false&&p.actif!==false).length;
+  return `<div class="shop-sync"><h4 style="margin:0 0 6px">Synchro en temps r\u00e9el ${sy.actif?'<span class="pill ok-pill">activ\u00e9e</span>':'<span class="pill">coup\u00e9e</span>'}</h4>
+    ${sy.actif?`<p class="muted" style="margin-bottom:8px">Depuis le ${quandImport(sy.active)} \u00b7 magasin \u00ab ${esc(sy.emplacement||'')} \u00bb. Chaque vente, entr\u00e9e ou inventaire de la caisse met Shopify \u00e0 jour. Les commandes du site baissent le stock de la caisse (mouvements \u00ab WEB \u00bb), les remboursements avec remise en stock le remontent. Les produits coch\u00e9s \u00ab Visible sur Shopify \u00bb arrivent en brouillon.</p>`
+    :`<p class="muted" style="margin-bottom:8px">\u00c0 l\u2019activation, le stock de la caisse remplace celui de Shopify pour les ${nb(lies)} articles reli\u00e9s${att?' et '+att+' produit'+(att>1?'s':'')+' coch\u00e9'+(att>1?'s':'')+' '+(att>1?'sont cr\u00e9\u00e9s':'est cr\u00e9\u00e9')+' en brouillon':''}. \u00c0 faire juste apr\u00e8s l\u2019import, pour que les deux stocks partent du m\u00eame point.</p>`}
+    ${err.length?`<div class="card" style="background:#FDECEA;box-shadow:none;padding:8px 12px;margin-bottom:8px"><b>${err.length} produit${err.length>1?'s':''} en erreur</b> :
+      ${err.slice(0,8).map(p=>`<a href="#" onclick="event.preventDefault();editerProduit('${p.id}')">${esc(nomComplet(p))}</a>`).join(', ')}</div>`:''}
+    <button class="btn ${sy.actif?'ghost':''}" onclick="${sy.actif?'couperSynchroShopify()':'activerSynchroShopify()'}">${sy.actif?'Couper la synchro':'Activer la synchro'}</button></div>`;
+}
+async function appelSynchroShopify(actif){
+  if(window.SHOPIFY_DEMO_SYNC)return window.SHOPIFY_DEMO_SYNC(actif);
+  const f=firebase.app().functions('europe-west1').httpsCallable('shopifySynchro',{timeout:540000});
+  return (await f({boutique:S.bid,actif})).data;
+}
+function activerSynchroShopify(){
+  if(S.role!=='admin')return;
+  const lies=S.produits.filter(p=>p.shopify&&p.shopify.inv).length;
+  modale(`<h2>Activer la synchro Shopify ?</h2>
+    <ul style="margin:0 0 12px;padding-left:20px;line-height:1.5">
+      <li>Le stock de Shopify est remplac\u00e9 par celui de la caisse pour les <b>${nb(lies)}</b> articles reli\u00e9s.</li>
+      <li>Ensuite, chaque changement de stock dans la caisse part sur Shopify, et les commandes du site arrivent dans la caisse.</li>
+      <li>Rien n\u2019est supprim\u00e9 sur Shopify. On peut couper la synchro \u00e0 tout moment.</li></ul>
+    <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button><button class="btn" id="bsync" onclick="lancerSynchroShopify(true)">Activer</button></div>`);
+}
+function couperSynchroShopify(){
+  modale(`<h2>Couper la synchro Shopify ?</h2><p style="margin-bottom:12px">La caisse et Shopify ne se parlent plus : les ventes du site ne baisseront plus le stock de la caisse. Les produits restent tels quels des deux c\u00f4t\u00e9s.</p>
+    <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button><button class="btn" id="bsync" onclick="lancerSynchroShopify(false)">Couper</button></div>`);
+}
+async function lancerSynchroShopify(on){
+  const bt=$('#bsync');if(bt){bt.disabled=true;bt.textContent=on?'Activation\u2026 (jusqu\u2019\u00e0 une minute)':'\u2026'}
+  try{const r=await appelSynchroShopify(on);fermer();
+    toast(on?'Synchro activ\u00e9e \u00b7 '+nb(r.alignes||0)+' articles align\u00e9s'+(r.aCreer?' \u00b7 '+r.aCreer+' produit(s) en cr\u00e9ation':''):'Synchro coup\u00e9e','ok');vueOptions()}
+  catch(e){if(bt){bt.disabled=false;bt.textContent=on?'Activer':'Couper'}toast('Shopify : '+(e.message||e.code),'ko')}
+}
 function carteShopify(){
   const l=importesShopify(),der=l.reduce((m,p)=>Math.max(m,+p.shopify.importe||0),0);
   return `<div class="card"><h3>Shopify</h3>
-    <p class="muted" style="margin-bottom:10px">Cr\u00e9e dans la caisse les produits de la boutique en ligne, avec leurs tailles, couleurs, stock et photos. Tu vois la liste et tu choisis avant que quoi que ce soit soit enregistr\u00e9. Shopify n\u2019est pas modifi\u00e9.</p>
+    <p class="muted" style="margin-bottom:10px">Cr\u00e9e dans la caisse les produits de la boutique en ligne, avec leurs tailles, couleurs, stock et photos. Tu vois la liste et tu choisis avant que quoi que ce soit soit enregistr\u00e9. L\u2019import ne modifie pas Shopify.</p>
     ${l.length?`<p style="margin-bottom:10px"><b>${l.length}</b> produit${l.length>1?'s':''} import\u00e9${l.length>1?'s':''} depuis Shopify${der?' \u00b7 dernier import le '+quandImport(der):''}</p>`:''}
     <div class="row" style="gap:10px;flex-wrap:wrap">
       ${l.length?`<button class="btn ghost" onclick="listeImportesShopify()">Voir les produits import\u00e9s (${l.length})</button>`:''}
-      <button class="btn" onclick="ouvrirImportShopify()">${l.length?'Importer d\u2019autres produits':'Importer les produits de Shopify'}</button></div></div>`;
+      <button class="btn" onclick="ouvrirImportShopify()">${l.length?'Importer d\u2019autres produits':'Importer les produits de Shopify'}</button></div>
+    ${l.length||(S.shop&&S.shop.actif)?carteSynchroShopify():''}</div>`;
 }
 let filtreImportes='';
 function listeImportesShopify(){
@@ -2952,6 +3008,7 @@ function editerProduit(id){
        <small class="muted" style="display:block;margin-top:3px;font-size:11px">vide = nom et marque servent de code</small></label></div>
    <div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="efa" ${p.favori?'checked':''} style="width:auto"> Favori en caisse</label>
    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eac" ${p.actif!==false?'checked':''} style="width:auto"> Actif</label></div>
+   ${!estPack(p)&&(S.role==='admin'||p.shopify)?htmlShopifyFiche(p):''}
    ${id&&estPack(p)?`<div class="actions-fiche">
      <button class="btn ghost" onclick="fermer();etiquettesProduit('${id}',${Math.max(1,stockPack(p))})">\u{1F3F7} \u00c9tiquettes</button></div>`:''}
    ${id&&!estPack(p)?`<div class="actions-fiche">
@@ -3056,6 +3113,11 @@ async function sauverProduit(id){
     seuil:+$('#ese').value||0,codeBarre:cbSaisi||codeBarreDefaut(libelle,cat,id),
     dateEntree:$('#ede').value||today(),
     favori:$('#efa').checked,actif:$('#eac').checked,maj:Date.now()};
+  const esh=$('#esh');
+  if(esh&&!($('#epk')&&$('#epk').checked)){
+    if(avant&&avant.shopify){if((avant.shopify.visible!==false)!==esh.checked)d['shopify.visible']=esh.checked}
+    else if(esh.checked)d.shopify={visible:true,demande:Date.now()};
+  }
   if(decl){if(avant&&avant.codeBarre)d.codeBarre=avant.codeBarre;return sauverModele(id,d,libelle)}
   const pk=!!($('#epk')&&$('#epk').checked);
   if(pk){
@@ -5002,7 +5064,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.22.0';
+const APP_VERSION='2.23.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{

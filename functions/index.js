@@ -89,3 +89,4 @@ exports.notifierEssai = onDocumentWritten({document: 'boutiques/{b}/abonnes/{id}
 
 /* Shopify : lecture du catalogue pour l'import dans la caisse (étape 2, lecture seule) */
 Object.assign(exports, require('./shopify'));
+Object.assign(exports, require('./shopify-synchro'));

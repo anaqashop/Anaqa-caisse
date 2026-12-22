@@ -38,3 +38,22 @@ Prérequis : l'app « Caisse Anaqa » (Dev Dashboard Shopify) installée sur la 
   la première fois et l'enregistre dans `functions/.env.<projet>`.
 
 Dans la caisse : Options > Shopify > « Importer les produits de Shopify ».
+
+## Shopify : synchro en temps réel (étape 3, `shopify-synchro.js`)
+
+Le stock de la caisse fait foi. Rien ne se passe tant que la synchro n'est pas activée
+(Options > Shopify > « Activer la synchro », gérant seulement ; état dans `parametres/shopify`).
+
+- `shopifyProduitModifie` (écriture d'une fiche `produits/{id}` reliée à Shopify) :
+  stock d'une case ou d'un produit simple → quantité « available » du magasin sur Shopify ;
+  fiche cochée « Visible sur Shopify » → produit créé en **brouillon** (photos, tailles, couleurs, prix, stock) ;
+  ensuite seuls les changements faits dans la caisse sont recopiés (nom/marque, prix, nouvelles cases, nouvelles photos,
+  décochée ou inactive → brouillon). Rien n'est supprimé sur Shopify. Une erreur s'affiche dans la fiche (`shopify.erreur`).
+- `shopifyWebhook` (URL https://europe-west1-anaqa-shop-a72b2.cloudfunctions.net/shopifyWebhook, signée HMAC avec le secret de l'app) :
+  commande du site → stock caisse baissé (mouvement « WEB ») ; remboursement avec remise en stock → remonté (« RETOUR WEB »).
+  Chaque événement n'est compté qu'une fois (`shopifyEvenements`).
+- `shopifySynchro` (appelée par le bouton) : abonne / désabonne les webhooks commandes et remboursements,
+  recopie le stock de la caisse sur Shopify pour tous les articles reliés, crée les produits cochés en attente.
+
+Paramètre `CAISSE_BOUTIQUE` (défaut `anaqa`) : boutique de la caisse qui reçoit les commandes du site.
+Prérequis Shopify : dans le Dev Dashboard, déclarer l'accès aux données client protégées (niveau 1) pour recevoir les webhooks de commandes.
