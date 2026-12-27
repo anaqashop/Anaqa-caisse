@@ -15,7 +15,7 @@ const {onRequest, onCall} = require('firebase-functions/v2/https');
 const {defineString} = require('firebase-functions/params');
 const {logger} = require('firebase-functions/v2');
 const {getFirestore, FieldValue} = require('firebase-admin/firestore');
-const {gql, verifierAdmin, CLIENT_SECRET, pause} = require('./shopify-api');
+const {gql, lisible, verifierAdmin, CLIENT_SECRET, pause} = require('./shopify-api');
 
 const BOUTIQUE = defineString('CAISSE_BOUTIQUE', {default: 'anaqa', description: 'Identifiant de la boutique dans la caisse (boutiques/{id}) qui reçoit les commandes Shopify'});
 const REGION = 'europe-west1';
@@ -380,7 +380,7 @@ exports.shopifyWebhook = onRequest({region: REGION, secrets: [CLIENT_SECRET], ti
 /* ---------- activation / arrêt depuis la caisse (gérant) ---------- */
 const SUJETS = ['ORDERS_CREATE', 'REFUNDS_CREATE'];
 
-exports.shopifySynchro = onCall({region: REGION, secrets: [CLIENT_SECRET], timeoutSeconds: 540, memory: '512MiB'}, async req => {
+exports.shopifySynchro = onCall({region: REGION, secrets: [CLIENT_SECRET], timeoutSeconds: 540, memory: '512MiB'}, lisible(async req => {
   await verifierAdmin(req);
   const b = req.data.boutique, actif = !!req.data.actif, pref = bref(b).collection('parametres').doc('shopify');
   const uri = `https://${REGION}-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/shopifyWebhook`;
@@ -411,4 +411,4 @@ exports.shopifySynchro = onCall({region: REGION, secrets: [CLIENT_SECRET], timeo
     await batch.commit();
   }
   return {actif: true, emplacement: loc.name, alignes: lies.length, aCreer: aCreer.length};
-});
+}));

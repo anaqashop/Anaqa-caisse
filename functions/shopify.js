@@ -7,7 +7,7 @@
 const {onCall, HttpsError} = require('firebase-functions/v2/https');
 const {logger} = require('firebase-functions/v2');
 
-const {gql, verifierAdmin, CLIENT_SECRET} = require('./shopify-api');
+const {gql, lisible, verifierAdmin, CLIENT_SECRET} = require('./shopify-api');
 
 const Q_PRODUITS = `query($apres: String) {
   products(first: 20, after: $apres) {
@@ -50,7 +50,7 @@ async function tout(query, cle) {
   return res;
 }
 
-exports.shopifyCatalogue = onCall({secrets: [CLIENT_SECRET], timeoutSeconds: 300, memory: '512MiB'}, async req => {
+exports.shopifyCatalogue = onCall({secrets: [CLIENT_SECRET], timeoutSeconds: 300, memory: '512MiB'}, lisible(async req => {
   await verifierAdmin(req);
   const [produits, variantes] = await Promise.all([tout(Q_PRODUITS, 'products'), tout(Q_VARIANTES, 'productVariants')]);
   const parProduit = {};
@@ -79,9 +79,9 @@ exports.shopifyCatalogue = onCall({secrets: [CLIENT_SECRET], timeoutSeconds: 300
   }));
   logger.info('Catalogue Shopify lu', res.length, 'produits', variantes.length, 'variantes');
   return {produits: res, lu: Date.now()};
-});
+}));
 
-exports.shopifyImage = onCall({timeoutSeconds: 60}, async req => {
+exports.shopifyImage = onCall({timeoutSeconds: 60}, lisible(async req => {
   await verifierAdmin(req);
   const url = String(req.data.url || '');
   if (!/^https:\/\/cdn\.shopify\.com\//.test(url)) throw new HttpsError('invalid-argument', 'Adresse refusée');
@@ -89,4 +89,4 @@ exports.shopifyImage = onCall({timeoutSeconds: 60}, async req => {
   if (!r.ok) throw new HttpsError('not-found', 'Photo introuvable');
   const type = r.headers.get('content-type') || 'image/jpeg';
   return {data: `data:${type};base64,` + Buffer.from(await r.arrayBuffer()).toString('base64')};
-});
+}));
