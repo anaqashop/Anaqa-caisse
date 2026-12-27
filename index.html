@@ -1843,6 +1843,7 @@ function vueImportShopify(){
    <label class="imp-ph"><input type="checkbox" ${impShop.photos?'checked':''} onchange="impShop.photos=this.checked"> Importer aussi les photos (16 au plus par produit, plus long)</label>
    ${sansCat?`<p class="imp-a" style="margin-top:6px">${sansCat} produit${sansCat>1?'s':''} coch\u00e9${sansCat>1?'s':''} sans cat\u00e9gorie : choisis-la (filtre \u00ab \u00c0 v\u00e9rifier \u00bb).</p>`:''}
    <div class="modal-ft"><button class="btn ghost" onclick="fermer()">Annuler</button>
+    <button class="btn ghost" onclick="exporterCorrespondance()">\u2193 Fichier de correspondance (Excel)</button>
     <button class="btn" ${coches.length&&!sansCat?'':'disabled'} onclick="lancerImportShopify()">Importer ${coches.length} produit${coches.length>1?'s':''}</button></div>`,'fiche-l');
 }
 /* une photo du CDN Shopify -> {img, v} r\u00e9duites comme les photos prises \u00e0 la caisse */
@@ -2008,8 +2009,80 @@ function carteShopify(){
     ${l.length?`<p style="margin-bottom:10px"><b>${l.length}</b> produit${l.length>1?'s':''} import\u00e9${l.length>1?'s':''} depuis Shopify${der?' \u00b7 dernier import le '+quandImport(der):''}</p>`:''}
     <div class="row" style="gap:10px;flex-wrap:wrap">
       ${l.length?`<button class="btn ghost" onclick="listeImportesShopify()">Voir les produits import\u00e9s (${l.length})</button>`:''}
+      <button class="btn ghost" onclick="exporterProduitsCaisse()">\u2193 Exporter les produits de la caisse (Excel)</button>
       <button class="btn" onclick="ouvrirImportShopify()">${l.length?'Importer d\u2019autres produits':'Importer les produits de Shopify'}</button></div>
     ${l.length||(S.shop&&S.shop.actif)?carteSynchroShopify():''}</div>`;
+}
+/* ---------- listes Excel pour faire les correspondances caisse <-> Shopify ---------- */
+const MOTS_VIDES=new Set('de du des la le les l d en et a au aux pour avec sans un une 1 piece pieces'.split(' '));
+function motsNom(s){return cleNom(s).replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>1&&!MOTS_VIDES.has(w))}
+/* ressemblance 0..100 entre un produit Shopify et une fiche de la caisse (mots communs du nom + marque) */
+function ressemblance(a,x){
+  const A=new Set(motsNom(a.nom+' '+(a.marque||''))),B=new Set(motsNom(x.nom+' '+(x.marque||'')));
+  if(!A.size||!B.size)return 0;
+  let c=0;A.forEach(w=>{if(B.has(w))c++});
+  let sc=2*c/(A.size+B.size);
+  if(a.marque&&x.marque&&cleNom(a.marque)===cleNom(x.marque))sc=Math.min(1,sc+.1);
+  return Math.round(sc*100);
+}
+function fichesCaisse(){return S.produits.filter(x=>!x.modele&&!estPack(x))}
+function suggestionCaisse(a,fiches){
+  if(a.deja)return {id:a.deja,sc:100};
+  if(a.candidats.length)return {id:a.candidats[0],sc:100};
+  let m={id:'',sc:0};
+  fiches.forEach(x=>{if(x.shopify&&x.shopify.id)return;const sc=ressemblance(a,x);if(sc>m.sc)m={id:x.id,sc}});
+  return m.sc>=40?m:{id:'',sc:0};
+}
+const ouiNon=v=>v?'Oui':'Non';
+function lignesCaisse(){
+  const rows=[['ID fiche caisse','Nom','Marque','Cat\u00e9gorie','Tailles/couleurs','Code-barres','Prix achat','Prix vente','Stock','Active','Li\u00e9e \u00e0 Shopify']];
+  fichesCaisse().sort((x,y)=>cleNom(nomComplet(x)).localeCompare(cleNom(nomComplet(y)))).forEach(x=>rows.push([x.id,x.nom||'',x.marque||'',x.cat||'',
+    estModele(x)?declsActives(x).length+' cases':'',estModele(x)?'':(x.codeBarre||''),+x.pa||0,+x.pv||0,+stockAff(x)||0,ouiNon(x.actif!==false),x.shopify&&x.shopify.id?'Oui':'']));
+  return rows;
+}
+function lignesCasesCaisse(){
+  const rows=[['ID fiche caisse (mod\u00e8le)','Nom','Marque','Taille','Couleur','Code-barres','Prix vente','Stock','Active']];
+  S.produits.filter(x=>x.modele).forEach(x=>{const m=prodParId(x.modele)||{};rows.push([x.modele,m.nom||x.nom||'',m.marque||'',x.taille||'',x.couleur||'',x.codeBarre||'',+(x.pvPerso?x.pv:m.pv)||0,+x.stock||0,ouiNon(x.actif!==false)])});
+  return rows;
+}
+async function exporterProduitsCaisse(){
+  try{await chargerLib('xlsx')}catch(e){return toast(e.message,'ko')}
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(lignesCaisse()),'Caisse');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(lignesCasesCaisse()),'Caisse tailles-couleurs');
+  XLSX.writeFile(wb,'Anaqa_produits_caisse_'+today()+'.xlsx');
+}
+/* fichier de correspondance : une ligne par produit Shopify, avec la fiche de la caisse qui lui ressemble le plus */
+async function exporterCorrespondance(){
+  try{await chargerLib('xlsx')}catch(e){return toast(e.message,'ko')}
+  const fiches=fichesCaisse(),l=impShop.liste;
+  const rows=[['N\u00b0','ID Shopify','Titre sur Shopify','Statut Shopify','Marque','Variantes','Stock Shopify','Prix Shopify',
+    'Fiche caisse propos\u00e9e (ID)','Fiche caisse propos\u00e9e (nom)','Stock caisse propos\u00e9e','Ressemblance %',
+    'FICHE CAISSE RETENUE (ID)','ACTION (Cr\u00e9er / Remplacer / Ignorer)','NOM DANS LA CAISSE','CAT\u00c9GORIE','Remarque']];
+  const sug=l.map(a=>suggestionCaisse(a,fiches)),fois={};
+  sug.forEach(s=>{if(s.id)fois[s.id]=(fois[s.id]||0)+1});
+  l.forEach((a,i)=>{const s=sug[i],x=s.id?prodParId(s.id):null,sur=x&&(a.deja||(s.sc>=70&&fois[s.id]===1));
+    const act=a.deja?'D\u00e9j\u00e0 import\u00e9':a.statut==='ARCHIVED'?'Ignorer':sur?'Remplacer':x?'\u00c0 v\u00e9rifier':'Cr\u00e9er';
+    const rem=a.alertes.concat(x&&fois[s.id]>1&&!a.deja?['m\u00eame fiche caisse propos\u00e9e pour '+fois[s.id]+' produits Shopify']:[]);
+    rows.push([i+1,a.sid.replace(/^gid:\/\/shopify\/Product\//,''),a.titre,({ACTIVE:'En ligne',DRAFT:'Brouillon',ARCHIVED:'Archiv\u00e9'})[a.statut]||a.statut||'',a.marque,a.cases.length,a.stock,a.pv,
+      x?x.id:'',x?nomComplet(x):'',x?+stockAff(x)||0:'',x?s.sc:'',sur?x.id:'',act,a.nom,a.cat||'',rem.join(' \u00b7 ')])});
+  const det=[['ID Shopify','Titre sur Shopify','Taille','Couleur','SKU','EAN','Prix','Stock']];
+  l.forEach(a=>a.cases.forEach(c=>det.push([a.sid.replace(/^gid:\/\/shopify\/Product\//,''),a.titre,c.t,c.c,c.sku,c.ean,c.prix,c.stock])));
+  const aide=[['Mode d\u2019emploi'],
+    ['1. Onglet Correspondance : une ligne par produit Shopify. La caisse propose la fiche qui lui ressemble le plus (colonnes « proposée »).'],
+    ['2. Remplir les colonnes en MAJUSCULES : FICHE CAISSE RETENUE = ID de la fiche (onglet Caisse) qui correspond, sinon vide.'],
+    ['3. ACTION : Remplacer (la fiche caisse est remplac\u00e9e par le produit Shopify), Cr\u00e9er (nouvelle fiche), Ignorer (pas dans la caisse).'],
+    ['4. NOM DANS LA CAISSE et CAT\u00c9GORIE : corriger si besoin.'],
+    ['5. Onglet Caisse : toutes les fiches de la caisse. Une fiche caisse ne doit \u00eatre retenue qu\u2019une seule fois.'],
+    ['Ne pas modifier les colonnes ID Shopify ni l\u2019ordre des colonnes.']];
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[4,14,45,11,14,9,9,9,22,34,9,9,24,18,30,18,40].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws,'Correspondance');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(lignesCaisse()),'Caisse');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(det),'Shopify d\u00e9tail');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(lignesCasesCaisse()),'Caisse tailles-couleurs');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aide),'Mode d\u2019emploi');
+  XLSX.writeFile(wb,'Anaqa_correspondance_Shopify_'+today()+'.xlsx');
 }
 let filtreImportes='';
 function listeImportesShopify(){
@@ -5116,7 +5189,7 @@ function confirmerSync(action){
   return confirm(enAttente+' op\u00e9ration(s) ne sont pas encore envoy\u00e9es au serveur.\n\nSi tu continues, elles resteront en attente sur cet appareil jusqu\u2019\u00e0 sa prochaine ouverture avec du r\u00e9seau.\n\nVoulez-vous quand m\u00eame '+action+' ?');
 }
 /* ============ VERSION ET MISE A JOUR ============ */
-const APP_VERSION='2.23.7';
+const APP_VERSION='2.24.0';
 let versionDispo=null;
 async function verifierVersion(silencieux){
   try{
