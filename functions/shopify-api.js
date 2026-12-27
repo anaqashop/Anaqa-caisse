@@ -37,18 +37,35 @@ async function gql(query, variables) {
       headers: {'Content-Type': 'application/json', 'X-Shopify-Access-Token': await jetonShopify()},
       body: JSON.stringify({query, variables})
     });
-    if (r.status === 401) { jeton = null; continue; }
+    if (r.status === 401 && essai === 0) { jeton = null; continue; }
     if (r.status === 429 || r.status >= 500) { await pause(1500 * (essai + 1)); continue; }
-    const j = await r.json();
-    if (j.errors && j.errors.some(e => e.extensions && e.extensions.code === 'THROTTLED')) { await pause(2000 * (essai + 1)); continue; }
-    if (j.errors) {
-      logger.error('Erreur GraphQL Shopify', JSON.stringify(j.errors).slice(0, 2000));
-      throw new HttpsError('internal', 'Shopify a renvoyé une erreur : ' + (j.errors[0].message || ''));
+    const texte = await r.text();
+    let j = null;
+    try { j = JSON.parse(texte); } catch (e) { /* réponse non JSON */ }
+    // Shopify renvoie parfois errors sous forme de texte (ex. 403 : droit non accordé), pas de liste
+    const erreurs = !j ? [{message: texte.slice(0, 300)}]
+      : Array.isArray(j.errors) ? j.errors : j.errors ? [{message: typeof j.errors === 'string' ? j.errors : JSON.stringify(j.errors)}] : null;
+    if (erreurs && erreurs.some(e => e.extensions && e.extensions.code === 'THROTTLED')) { await pause(2000 * (essai + 1)); continue; }
+    if (!r.ok || erreurs || !j.data) {
+      logger.error('Erreur Shopify', r.status, texte.slice(0, 2000));
+      const msg = ((erreurs && erreurs[0].message) || 'réponse vide').slice(0, 300);
+      throw new HttpsError(r.status === 401 || r.status === 403 ? 'permission-denied' : 'internal',
+        `Shopify a refusé la demande (${r.status}) : ${msg}`);
     }
     return j.data;
   }
   throw new HttpsError('unavailable', 'Shopify est trop sollicité, réessaie dans une minute');
 }
+
+/* Enveloppe d'une fonction appelée par la caisse : une erreur imprévue remonte avec son texte
+   (sinon la caisse n'affiche que « INTERNAL ») */
+const lisible = fn => async req => {
+  try { return await fn(req); } catch (e) {
+    if (e instanceof HttpsError) throw e;
+    logger.error('Erreur imprévue', e && e.stack || e);
+    throw new HttpsError('internal', 'Erreur imprévue : ' + String(e && e.message || e).slice(0, 300));
+  }
+};
 
 async function verifierAdmin(req) {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Connexion requise');
@@ -58,4 +75,4 @@ async function verifierAdmin(req) {
   if (!c.exists || c.data().role !== 'admin') throw new HttpsError('permission-denied', 'Réservé au gérant');
 }
 
-module.exports = {gql, verifierAdmin, jetonShopify, BOUTIQUE_SHOPIFY, API, CLIENT_ID, CLIENT_SECRET, pause};
+module.exports = {gql, lisible, verifierAdmin, jetonShopify, BOUTIQUE_SHOPIFY, API, CLIENT_ID, CLIENT_SECRET, pause};
